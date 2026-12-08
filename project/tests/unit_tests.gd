@@ -212,6 +212,10 @@ func _answer_passes(t: Dictionary) -> bool:
 			return AnswerChecker.check_fix(t, int(t["wrong"]), str(t["answer"]))
 		"array_build":
 			return true
+		"draw_shape":
+			return ShapeRecognizer.matches_target(str(t.get("shape", "")), str(t.get("answer", "")), t.get("accept_shapes", []))
+		"circle_pick":
+			return t.get("items", []).has(t.get("answer", ""))
 	return false
 
 

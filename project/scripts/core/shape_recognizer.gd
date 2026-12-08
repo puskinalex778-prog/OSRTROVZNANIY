@@ -288,10 +288,16 @@ static func _turn_angle(a: Vector2, b: Vector2, c: Vector2) -> float:
 static func _clean_loop_vertices(simp: PackedVector2Array) -> Array[Vector2]:
 	var verts: Array[Vector2] = []
 	for i in simp.size():
-		if verts.is_empty() or verts.back().distance_to(simp[i]) > 14.0:
+		if verts.is_empty():
 			verts.append(simp[i])
-	if verts.size() > 1 and verts[0].distance_to(verts.back()) < 22.0:
-		verts.pop_back()
+		else:
+			var prev_v: Vector2 = verts[verts.size() - 1]
+			if prev_v.distance_to(simp[i]) > 14.0:
+				verts.append(simp[i])
+	if verts.size() > 1:
+		var last_v: Vector2 = verts[verts.size() - 1]
+		if verts[0].distance_to(last_v) < 22.0:
+			verts.pop_back()
 	return verts
 
 

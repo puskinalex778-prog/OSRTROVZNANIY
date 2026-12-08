@@ -131,7 +131,7 @@ func delete_profile(id: String) -> void:
 		_custom_tex_cache.erase(id + ":" + kind)
 		var p_art = custom_art_path(kind, id)
 		if FileAccess.file_exists(p_art):
-			DirAccess.remove_absolute(p_art)
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p_art))
 	if _index["current"] == id:
 		_index["current"] = arr[0]["id"] if arr.size() > 0 else ""
 	save_index()
@@ -364,9 +364,15 @@ func save_custom_art(kind: String, img: Image, id: String = "") -> bool:
 	if id == "" or img == null:
 		return false
 	var path = custom_art_path(kind, id)
-	var err = img.save_png(path)
-	if err != OK:
+	var buf = img.save_png_to_buffer()
+	if buf.is_empty():
 		return false
+	var f = FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_buffer(buf)
+	f.flush()
+	f.close()
 	_custom_tex_cache[id + ":" + kind] = ImageTexture.create_from_image(img)
 	var pr = progress(id)
 	if typeof(pr.get("world_art")) != TYPE_DICTIONARY:
@@ -387,8 +393,11 @@ func custom_texture(kind: String, id: String = "") -> Texture2D:
 	var path = custom_art_path(kind, id)
 	if not FileAccess.file_exists(path):
 		return null
+	var buf = FileAccess.get_file_as_bytes(path)
+	if buf.is_empty():
+		return null
 	var img = Image.new()
-	if img.load(path) != OK:
+	if img.load_png_from_buffer(buf) != OK:
 		return null
 	var tex = ImageTexture.create_from_image(img)
 	_custom_tex_cache[key] = tex

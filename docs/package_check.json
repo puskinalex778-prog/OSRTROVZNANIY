@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "checks": 9342,
+  "errors": [],
+  "task_count": 5848,
+  "reward_images": 12,
+  "achievement_count": 36,
+  "scope": "Offline structural checks only; Godot runtime and APK export run in GitHub Actions."
+}

@@ -39,12 +39,19 @@ func build() -> void:
 	add_child(make_check_button())
 
 
+func _has_accept_idx(accept: Array, idx: int) -> bool:
+	for x in accept:
+		if int(x) == idx:
+			return true
+	return false
+
+
 func _pick_token(i: int) -> void:
 	if locked:
 		return
 	_picked = i
 	var accept: Array = task.get("accept_wrong", [])
-	var is_after_hint = not accept.is_empty() and i in accept and i != int(task.get("wrong", -1))
+	var is_after_hint = not accept.is_empty() and _has_accept_idx(accept, i) and i != int(task.get("wrong", -1))
 	for j in _tokens.size():
 		if j == i:
 			if is_after_hint:
@@ -70,7 +77,7 @@ func _pick_repl(v: String) -> void:
 
 func _update_preview() -> void:
 	var accept: Array = task.get("accept_wrong", [])
-	if not accept.is_empty() and _picked >= 0 and _repl != "" and _picked in accept and _picked != int(task.get("wrong", -1)):
+	if not accept.is_empty() and _picked >= 0 and _repl != "" and _has_accept_idx(accept, _picked) and _picked != int(task.get("wrong", -1)):
 		_context_label.text = "%s → %s" % [_tokens[_picked].text, _repl]
 		_context_label.visible = true
 	else:

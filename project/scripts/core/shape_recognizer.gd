@@ -287,7 +287,7 @@ static func _turn_angle(a: Vector2, b: Vector2, c: Vector2) -> float:
 static func _count_corners(simp: PackedVector2Array) -> int:
 	if simp.size() < 3:
 		return 0
-	var verts: Array = []
+	var verts: Array[Vector2] = []
 	for i in simp.size():
 		if verts.is_empty() or verts.back().distance_to(simp[i]) > 14.0:
 			verts.append(simp[i])

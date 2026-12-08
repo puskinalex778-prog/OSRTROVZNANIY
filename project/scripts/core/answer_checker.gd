@@ -90,7 +90,10 @@ static func check_fix(task: Dictionary, picked_index: int, replacement: String) 
 		return false
 	var accept: Array = task.get("accept_wrong", [])
 	if not accept.is_empty():
-		return picked_index in accept
+		for idx in accept:
+			if int(idx) == picked_index:
+				return true
+		return false
 	return picked_index == int(task.get("wrong", -1))
 
 

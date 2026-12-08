@@ -30,9 +30,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Android SDK packages
-        run: sdkmanager "platform-tools" "build-tools;35.0.1" "platforms;android-35"
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMAN="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMAN" ]; then
+            SDKMAN=$(find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          fi
+          yes | "$SDKMAN" --licenses >/dev/null 2>&1 || true
+          "$SDKMAN" "platform-tools" "build-tools;35.0.1" "platforms;android-35"
       - name: Download Godot and export templates
         shell: bash
         run: |

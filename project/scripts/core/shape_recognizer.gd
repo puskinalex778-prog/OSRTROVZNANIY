@@ -113,32 +113,33 @@ static func _recognize_single(raw: PackedVector2Array) -> Dictionary:
 	var fill_ratio = area / bbox_area
 	var circularity = (4.0 * PI * area) / maxf(len_path * len_path, 1.0)
 
-	# Упрощаем замкнутый контур для подсчёта вершин
+	# Упрощаем замкнутый контур: мелкий допуск выявляет острые углы и отличает квадрат от круга
 	var loop_pts = pts.duplicate()
 	loop_pts.append(pts[0])
-	var simp = _rdp(loop_pts, diag * 0.085)
-	var corners = _count_corners(simp)
+	var simp = _rdp(loop_pts, diag * 0.045)
+	var sharp_corners = _count_sharp_corners(simp, 125.0)
+	var verts_count = _clean_loop_vertices(simp).size()
 
-	# Круг: низкий разброс радиуса, высокая округлость, нет 3-4 острых вершин
-	if (cv < 0.165 and circularity > 0.68) or (corners <= 2 and circularity > 0.62 and cv < 0.22):
+	# Круг: нет (или не больше 1 на месте стыка) острых углов, высокая округлость и малый разброс радиуса
+	if (sharp_corners == 0 and cv < 0.22 and circularity > 0.66) or (verts_count >= 6 and sharp_corners <= 1 and circularity > 0.72 and cv < 0.22):
 		return {"shape": "circle", "label": label_for("circle"), "confidence": 0.9}
 
-	# Треугольник: 3 угла или характерное заполнение bounding box (~0.40..0.62)
-	if corners == 3 or (corners <= 4 and fill_ratio < 0.62 and cv >= 0.17):
+	# Треугольник: 3 острых угла или малое заполнение bounding box
+	if sharp_corners == 3 or (verts_count == 3 and fill_ratio < 0.68):
 		return {"shape": "triangle", "label": label_for("triangle"), "confidence": 0.88}
 
 	# Четырёхугольник: квадрат или прямоугольник
 	var aspect = minf(bbox.size.x, bbox.size.y) / maxf(bbox.size.x, bbox.size.y)
-	if corners >= 4 or fill_ratio >= 0.62:
+	if sharp_corners >= 4 or fill_ratio >= 0.60:
 		if aspect >= 0.74:
-			if cv < 0.15 and circularity > 0.76:
-				return {"shape": "circle", "label": label_for("circle"), "confidence": 0.82}
 			return {"shape": "square", "label": label_for("square"), "confidence": 0.88}
 		return {"shape": "rectangle", "label": label_for("rectangle"), "confidence": 0.88}
 
 	# Запасная эвристика
-	if circularity > 0.60:
+	if circularity > 0.64 and sharp_corners <= 1:
 		return {"shape": "circle", "label": label_for("circle"), "confidence": 0.72}
+	if fill_ratio < 0.60:
+		return {"shape": "triangle", "label": label_for("triangle"), "confidence": 0.70}
 	return {"shape": "unknown", "label": label_for("unknown"), "confidence": 0.2}
 
 
@@ -284,15 +285,20 @@ static func _turn_angle(a: Vector2, b: Vector2, c: Vector2) -> float:
 	return rad_to_deg(acos(clampf(v1.dot(v2), -1.0, 1.0)))
 
 
-static func _count_corners(simp: PackedVector2Array) -> int:
-	if simp.size() < 3:
-		return 0
+static func _clean_loop_vertices(simp: PackedVector2Array) -> Array[Vector2]:
 	var verts: Array[Vector2] = []
 	for i in simp.size():
 		if verts.is_empty() or verts.back().distance_to(simp[i]) > 14.0:
 			verts.append(simp[i])
 	if verts.size() > 1 and verts[0].distance_to(verts.back()) < 22.0:
 		verts.pop_back()
+	return verts
+
+
+static func _count_sharp_corners(simp: PackedVector2Array, max_angle_deg: float) -> int:
+	if simp.size() < 3:
+		return 0
+	var verts = _clean_loop_vertices(simp)
 	if verts.size() < 3:
 		return verts.size()
 	var count = 0
@@ -302,6 +308,6 @@ static func _count_corners(simp: PackedVector2Array) -> int:
 		var cur = verts[i]
 		var nxt = verts[(i + 1) % n]
 		var ang = _turn_angle(prev, cur, nxt)
-		if ang < 142.0:
+		if ang < max_angle_deg:
 			count += 1
 	return count

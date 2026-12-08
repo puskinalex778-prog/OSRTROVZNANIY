@@ -40,7 +40,9 @@ jobs:
           if [ ! -x "$SDKMAN" ]; then
             SDKMAN=$(find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1)
           fi
-          yes | "$SDKMAN" --licenses >/dev/null 2>&1 || true
+          set +o pipefail
+          yes | "$SDKMAN" --licenses >/dev/null 2>&1
+          set -o pipefail
           "$SDKMAN" "platform-tools" "build-tools;35.0.1" "platforms;android-35"
       - name: Download Godot and export templates
         shell: bash

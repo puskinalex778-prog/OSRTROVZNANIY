@@ -5,7 +5,7 @@
     "math": {
      "sections": 6,
      "topics": 42,
-     "tasks": 476,
+     "tasks": 478,
      "min_tasks_in_topic": 10
     },
     "rus": {
@@ -37,7 +37,7 @@
     "math": {
      "sections": 7,
      "topics": 36,
-     "tasks": 401,
+     "tasks": 403,
      "min_tasks_in_topic": 10
     },
     "rus": {
@@ -103,7 +103,7 @@
    "sections": 119,
    "topics": 560,
    "reading_works_items": 240,
-   "tasks": 5848,
+   "tasks": 5852,
    "min_tasks_in_topic": 10,
    "topics_below_min": 0,
    "uncovered_items": 0,
@@ -208,14 +208,15 @@
    "section": "Числа от 1 до 100. Нумерация",
    "grade": 2,
    "subject": "math",
-   "tasks": 12,
+   "tasks": 13,
    "types": {
     "input": 5,
     "choice": 3,
     "fill": 1,
     "order": 1,
     "match": 1,
-    "fix": 1
+    "fix": 1,
+    "interactive_tool": 1
    },
    "items": 1,
    "uncovered": []
@@ -281,14 +282,15 @@
    "section": "Сложение и вычитание",
    "grade": 2,
    "subject": "math",
-   "tasks": 12,
+   "tasks": 13,
    "types": {
     "input": 6,
     "choice": 2,
     "fill": 1,
     "order": 1,
     "match": 1,
-    "fix": 1
+    "fix": 1,
+    "interactive_tool": 1
    },
    "items": 2,
    "uncovered": []
@@ -4189,14 +4191,15 @@
    "section": "Числа от 1 до 1000. Нумерация",
    "grade": 3,
    "subject": "math",
-   "tasks": 10,
+   "tasks": 12,
    "types": {
     "input": 3,
     "choice": 3,
     "fill": 1,
     "order": 1,
     "match": 1,
-    "fix": 1
+    "fix": 1,
+    "interactive_tool": 2
    },
    "items": 2,
    "uncovered": []

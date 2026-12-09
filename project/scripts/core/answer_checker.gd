@@ -131,5 +131,12 @@ static func answer_text(task: Dictionary) -> String:
 			return ShapeRecognizer.label_for(str(task.get("shape", task.get("answer", ""))))
 		"circle_pick":
 			return str(task.get("answer", ""))
+		"interactive_tool":
+			var tool_k = str(task.get("tool", "clock"))
+			if tool_k == "scale":
+				return "%s г" % str(task.get("answer", ""))
+			if tool_k == "ruler":
+				return "%s мм" % str(task.get("answer", ""))
+			return str(task.get("answer", ""))
 		_:
 			return str(task.get("answer", ""))

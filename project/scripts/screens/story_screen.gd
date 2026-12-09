@@ -59,6 +59,12 @@ func setup(_params: Dictionary) -> void:
 	v.add_child(name_lbl)
 	v.add_child(text_lbl)
 	var h = UIKit.hbox(12)
+	var speak_btn = UIKit.button("🔊", Color("1098ad"), 24, Vector2(64, 64))
+	speak_btn.tooltip_text = "Озвучить реплику"
+	speak_btn.pressed.connect(func():
+		if not Audio.speak_ru(text_lbl.text):
+			UIKit.toast(self, "Русский голос TTS не найден или речь выключена.", UIKit.C_TEXT, 2.2))
+	h.add_child(speak_btn)
 	h.add_child(UIKit.spacer())
 	var skip = UIKit.button("Пропустить ⏭", Color("868e96"), 20, Vector2(200, 64))
 	skip.pressed.connect(_skip)
@@ -99,7 +105,9 @@ func _show_line() -> void:
 		if finale:
 			Audio.sfx("star")
 			ConfettiBurst.burst_on(self, get_viewport_rect().size * Vector2(0.5, 0.35), 110, 1.2)
-	Audio.sfx("pop")
+	Audio.sfx("pop" if who != "math" else "tick")
+	if Settings.speech_on and Audio.tts_available("ru"):
+		Audio.speak_ru(text_lbl.text)
 	UIKit.pop_in(text_lbl)
 
 

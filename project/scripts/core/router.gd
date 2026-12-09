@@ -15,6 +15,8 @@ const SCREENS := {
 	"achievements": "res://scripts/screens/achievements_screen.gd",
 	"break": "res://scripts/screens/break_screen.gd",
 	"studio": "res://scripts/screens/studio_screen.gd",
+	"hero_island": "res://scripts/screens/hero_island_screen.gd",
+	"stickers": "res://scripts/screens/stickers_screen.gd",
 }
 
 var host: Control

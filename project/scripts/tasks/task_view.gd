@@ -32,6 +32,8 @@ static func create(t: Dictionary) -> TaskView:
 			v = load("res://scripts/tasks/draw_shape_view.gd").new()
 		"circle_pick":
 			v = load("res://scripts/tasks/circle_pick_view.gd").new()
+		"interactive_tool":
+			v = load("res://scripts/tasks/tool_view.gd").new()
 		_:
 			v = load("res://scripts/tasks/choice_view.gd").new()
 	v.task = t

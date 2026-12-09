@@ -78,6 +78,19 @@ func _build_islands() -> void:
 	avatar.position = Vector2(sz.x * 0.86 - 60, sz.y * 0.80 - 150)
 	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(avatar)
+	var cur_pet = str(Profiles.progress().get("hero_island", {}).get("pet", ""))
+	if cur_pet != "":
+		var pet_tex = ArtLib.tex("pets/" + cur_pet + "_pet")
+		if pet_tex:
+			var pet_tr = TextureRect.new()
+			pet_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pet_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pet_tr.texture = pet_tex
+			pet_tr.custom_minimum_size = Vector2(68, 68)
+			pet_tr.size = Vector2(68, 68)
+			pet_tr.position = avatar.position + Vector2(-132, 74)
+			pet_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(pet_tr)
 	lumik = CharacterView.new("lumik", Vector2(80, 100))
 	lumik.position = avatar.position + Vector2(-70, 20)
 	lumik.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -108,21 +121,28 @@ func _walk_to(target: Vector2, then: Callable) -> void:
 
 func _build_hud() -> void:
 	var pr = Profiles.current()
-	var top = UIKit.hbox(12)
-	var who = UIKit.button("👤 %s · %d кл." % [pr.get("name", ""), int(pr.get("grade", 2))], Color(0.12, 0.14, 0.40, 0.58), 22, Vector2(0, 62))
+	var top = UIKit.hbox(8)
+	var fav_ic = Profiles.favorite_sticker_icon()
+	var who_prefix = (fav_ic + " ") if fav_ic != "" else "👤 "
+	var who = UIKit.button("%s%s · %d кл." % [who_prefix, pr.get("name", ""), int(pr.get("grade", 2))], Color(0.12, 0.14, 0.40, 0.58), 20, Vector2(0, 56))
 	who.pressed.connect(func(): Router.go("profiles"))
 	top.add_child(who)
+	var streak = int(Profiles.progress().get("streak_days", 0))
+	var streak_p = PanelContainer.new()
+	streak_p.add_theme_stylebox_override("panel", UIKit.sb(Color(0.85, 0.35, 0.08, 0.82) if streak > 0 else Color(0.12, 0.14, 0.40, 0.58), 16, 1, Color(1, 1, 1, 0.25), 6, 10))
+	streak_p.add_child(UIKit.nowrap(UIKit.label("🔥 %d дн." % streak, 18, Color.WHITE, "bold")))
+	top.add_child(streak_p)
 	top.add_child(UIKit.spacer())
 	var stars = PanelContainer.new()
-	stars.add_theme_stylebox_override("panel", UIKit.sb(Color(0.12, 0.14, 0.40, 0.58), 18, 1, Color(1, 1, 1, 0.25), 6, 12))
-	stars.add_child(UIKit.nowrap(UIKit.label("⭐ %d" % int(Profiles.progress().get("stars", 0)), 24, Color.WHITE, "bold")))
+	stars.add_theme_stylebox_override("panel", UIKit.sb(Color(0.12, 0.14, 0.40, 0.58), 16, 1, Color(1, 1, 1, 0.25), 6, 10))
+	stars.add_child(UIKit.nowrap(UIKit.label("⭐ %d" % int(Profiles.progress().get("stars", 0)), 22, Color.WHITE, "bold")))
 	top.add_child(stars)
-	for item in [["🏆", "achievements"], ["⚙️", "settings"], ["👪", "parent"], ["ℹ️", "info"]]:
-		var b = UIKit.button(item[0], Color(0.12, 0.14, 0.40, 0.58), 26, Vector2(66, 62))
+	for item in [["📒", "stickers"], ["🏆", "achievements"], ["⚙️", "settings"], ["👪", "parent"], ["ℹ️", "info"]]:
+		var b = UIKit.button(item[0], Color(0.12, 0.14, 0.40, 0.58), 22, Vector2(54, 56))
 		var target: String = item[1]
 		b.pressed.connect(func(): Router.go(target))
 		top.add_child(b)
-	var hud = UIKit.vbox(0)
+	var hud = UIKit.vbox(6)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(top)
@@ -133,32 +153,40 @@ func _build_hud() -> void:
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UIKit.full_rect(m)
 	add_child(m)
-	var bottom = UIKit.hbox(14)
+	var bottom = UIKit.flow(10)
+	bottom.alignment = FlowContainer.ALIGNMENT_CENTER
+	bottom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var grade = Profiles.current_grade()
 	var route = Content.story_route(grade)
 	var step = int(Profiles.grade_data()["story_step"])
-	var story = UIKit.button("📖 Сюжет: %s (%d/%d)" % [Story.CHAPTERS[grade]["title"], mini(step, route.size()), route.size()], UIKit.C_ORANGE, 22, Vector2(0, 74))
+	var story = UIKit.button("📖 Сюжет: %s (%d/%d)" % [Story.CHAPTERS[grade]["title"], mini(step, route.size()), route.size()], UIKit.C_ORANGE, 18, Vector2(0, 56))
 	story.pressed.connect(func(): Router.go("story"))
 	bottom.add_child(story)
-	var mult = UIKit.button("✖️ Мастерская умножения", UIKit.C_PURPLE, 22, Vector2(0, 74))
+	var mult = UIKit.button("✖️ Умножение и дуэль", UIKit.C_PURPLE, 18, Vector2(0, 56))
 	mult.pressed.connect(func(): Router.go("mult"))
 	bottom.add_child(mult)
+	var hero_isl = UIKit.button("🏝️ Мой остров", Color("1098ad"), 18, Vector2(0, 56))
+	hero_isl.pressed.connect(func(): Router.go("hero_island"))
+	bottom.add_child(hero_isl)
+	if not Profiles.is_daily_quest_done():
+		var dq = UIKit.button("🎁 Задачка дня (+3⭐)", Color("e64980"), 18, Vector2(0, 56))
+		dq.pressed.connect(func(): Router.go("lesson", {"mode": "daily"}))
+		bottom.add_child(dq)
 	var ws = Profiles.world_state()
 	var studio_txt = "🎨 Мой мир"
 	if not ws["has_sun"]:
-		studio_txt = "☀️ Нарисуй солнышко!"
+		studio_txt = "☀️ Солнышко!"
 	elif not ws["has_flag"]:
-		studio_txt = "🚩 Нарисуй флаг!"
-	var studio = UIKit.button(studio_txt, Color("20c997"), 22, Vector2(0, 74))
+		studio_txt = "🚩 Флаг!"
+	var studio = UIKit.button(studio_txt, Color("20c997"), 18, Vector2(0, 56))
 	studio.pressed.connect(func(): Router.go("studio", {"tab": "sun" if not ws["has_sun"] else ("flag" if not ws["has_flag"] else "world")}))
 	bottom.add_child(studio)
 	var n_err = Profiles.open_errors().size()
 	var assigned: Array = Profiles.progress().get("assigned", [])
 	if n_err > 0 or assigned.size() > 0:
-		var rv = UIKit.button("🛠️ Работа над ошибками (%d)" % (n_err if assigned.is_empty() else assigned.size()), UIKit.C_PRIMARY, 22, Vector2(0, 74))
+		var rv = UIKit.button("🛠️ Работа над ошибками (%d)" % (n_err if assigned.is_empty() else assigned.size()), UIKit.C_PRIMARY, 18, Vector2(0, 56))
 		rv.pressed.connect(func(): Router.go("lesson", {"mode": "assigned" if assigned.size() > 0 else "review"}))
 		bottom.add_child(rv)
-	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not ws["next_goal"].is_empty():
 		var ng: Dictionary = ws["next_goal"]

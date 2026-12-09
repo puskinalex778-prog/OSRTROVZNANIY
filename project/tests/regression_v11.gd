@@ -29,6 +29,7 @@ func _ready() -> void:
 	check_shape_recognizer()
 	check_mult_v11()
 	check_world_and_custom_art(pid)
+	await check_v12_features(pid)
 	Profiles.delete_profile(pid)
 	print("V11 REGRESSIONS: passed %d, failed %d" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
@@ -43,10 +44,10 @@ func check_fix_16_17() -> void:
 	view._pick_token(2)
 	view._pick_repl("17")
 	check(view._context_label.visible and view._context_label.text == "16 → 17", "preview 16 -> 17 before check")
-	var got_ok = false
-	view.submitted.connect(func(ok: bool, _g: String): got_ok = ok)
+	var got_ok = [false]
+	view.submitted.connect(func(ok: bool, _g: String): got_ok[0] = ok)
 	view._on_check()
-	check(got_ok, "16 + 17 accepted as correct")
+	check(got_ok[0], "16 + 17 accepted as correct")
 	check(view._tokens[2].text == "16" and view._tokens[3].text == "17", "tokens show 16 and 17")
 	view.queue_free()
 	await settle()
@@ -138,3 +139,78 @@ func check_world_and_custom_art(pid: String) -> void:
 	var ws = Profiles.world_state(pid)
 	check(ws["bridges"][0] >= 1.0 and ws["bridges"][1] >= 1.0, "bridges progress with stars")
 	check(bool(ws["unlocks"]["boat"]) and bool(ws["unlocks"]["rainbow"]), "world wonders unlock with stars")
+
+
+func check_v12_features(pid: String) -> void:
+	# 1. Разные сюжеты для 2, 3 и 4 классов
+	check(Story.CHAPTERS[2]["title"] != Story.CHAPTERS[3]["title"] and Story.CHAPTERS[3]["title"] != Story.CHAPTERS[4]["title"], "unique story chapters per grade")
+	var l2 = Story.lines_before(0, "g2.math.rep20", 2)
+	var l3 = Story.lines_before(0, "g3.math.rep_addsub", 3)
+	var l4 = Story.lines_before(0, "g4.math.fin_geo", 4)
+	check(l2[0][1] != l3[0][1] and l3[0][1] != l4[0][1], "unique intro lines per grade")
+
+	# 2. Интерактивные часы, весы и линейка
+	var clock_v = TaskView.create({"id": "t_clk", "type": "interactive_tool", "tool": "clock", "answer": "4:15", "start_h": 12, "start_m": 0})
+	add_child(clock_v)
+	await settle()
+	clock_v._h = 4
+	clock_v._m = 15
+	var clk_ok = [false]
+	clock_v.submitted.connect(func(ok: bool, _g: String): clk_ok[0] = ok)
+	clock_v._on_check()
+	check(clk_ok[0], "interactive clock accepts 4:15")
+	clock_v.queue_free()
+
+	var scale_v = TaskView.create({"id": "t_scl", "type": "interactive_tool", "tool": "scale", "answer": "350", "target_g": 350})
+	add_child(scale_v)
+	await settle()
+	scale_v._on_pan = [200, 100, 50]
+	var scl_ok = [false]
+	scale_v.submitted.connect(func(ok: bool, _g: String): scl_ok[0] = ok)
+	scale_v._on_check()
+	check(scl_ok[0], "interactive scale accepts 350g")
+	scale_v.queue_free()
+
+	var ruler_v = TaskView.create({"id": "t_rul", "type": "interactive_tool", "tool": "ruler", "answer": "45", "max_cm": 8})
+	add_child(ruler_v)
+	await settle()
+	ruler_v._cur_mm = 45
+	var rul_ok = [false]
+	ruler_v.submitted.connect(func(ok: bool, _g: String): rul_ok[0] = ok)
+	ruler_v._on_check()
+	check(rul_ok[0], "interactive ruler accepts 45mm")
+	ruler_v.queue_free()
+
+	# 3. Задачка дня, серия, наклейки, вкусняшки и арты питомцев
+	check(not Profiles.is_daily_quest_done(pid), "daily quest initially available")
+	var reward_name = Profiles.complete_daily_quest(pid)
+	check(reward_name != "" and Profiles.is_daily_quest_done(pid), "daily quest completes and locks for today")
+	check(Profiles.treats_count(pid) >= 4, "treats granted on daily quest")
+	check(int(Profiles.progress(pid)["streak_days"]) >= 1, "streak days updated")
+	for p_art in ["islands/hero_island", "world/hero_house", "world/hero_tree", "pets/cat_pet", "pets/owl_pet", "pets/fox_pet", "pets/dragon_pet", "stickers/quill_scroll"]:
+		check(ArtLib.tex(p_art) != null, "generated art loaded: " + p_art)
+
+	# 4. Экраны Остров Героя, Альбом наклеек и Блиц-дуэль с Робиком
+	var hi = load("res://scripts/screens/hero_island_screen.gd").new()
+	add_child(hi)
+	hi.setup({})
+	await settle()
+	check(hi.get_child_count() > 0, "hero island screen renders")
+	hi.queue_free()
+
+	var st = load("res://scripts/screens/stickers_screen.gd").new()
+	add_child(st)
+	st.setup({})
+	await settle()
+	check(st.get_child_count() > 0, "stickers screen renders")
+	st.queue_free()
+
+	var ms = load("res://scripts/screens/mult_screen.gd").new()
+	add_child(ms)
+	ms.setup({})
+	await settle()
+	ms._start_blitz(false)
+	await settle()
+	check(ms.view_name == "blitz" and ms.bl_facts.size() == 8, "blitz duel with Robik starts")
+	ms.queue_free()
+	await settle()

@@ -27,6 +27,18 @@ var tr_tries = 0
 var tr_title = ""
 var tr_is_quest = false
 var tr_reward_stars = 0
+# блиц-дуэль с Робиком
+var bl_facts: Array = []
+var bl_idx = 0
+var bl_my_score = 0
+var bl_bot_score = 0
+var bl_hard = false
+var bl_round_resolved = false
+var bl_gen = 0
+var bl_bot_status: Label
+var bl_score_lbl: Label
+var bl_my_bar: ProgressBar
+var bl_bot_bar: ProgressBar
 
 
 func setup(_params: Dictionary) -> void:
@@ -81,9 +93,10 @@ func _hub() -> void:
 
 	# Карточка статуса и мотивации
 	var banner = UIKit.panel(Color("eef2ff"), 22, 16)
+	banner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var bv = UIKit.vbox(8)
 	var btop = UIKit.hbox(12)
-	btop.add_child(UIKit.label(str(rank["title"]), 26, rank["color"], "title"))
+	btop.add_child(UIKit.nowrap(UIKit.label(str(rank["title"]), 26, rank["color"], "title")))
 	btop.add_child(UIKit.spacer())
 	btop.add_child(UIKit.nowrap(UIKit.label("🔥 Рекорд серии: %d" % int(rank["best_combo"]), 20, Color("e8590c"), "bold")))
 	bv.add_child(btop)
@@ -97,10 +110,18 @@ func _hub() -> void:
 	banner.add_child(bv)
 	area.add_child(banner)
 
-	# Главная игровая кнопка «Звёздный штурм»
-	var storm = UIKit.button("⚡ Звёздный штурм (Комбо + Босс-пример + ⭐!)", Color("f08c00"), 24, Vector2(0, 82))
+	# Главные игровые кнопки: Звёздный штурм + Блиц-дуэль с Робиком
+	var play_row = UIKit.hbox(12)
+	play_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var storm = UIKit.button("⚡ Звёздный штурм\n(Комбо + Босс + ⭐)", Color("f08c00"), 21, Vector2(0, 84))
+	storm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	storm.pressed.connect(func(): _start_training(8, MultTrainer.daily_plan(grade, 10), "⚡ Звёздный штурм", true))
-	area.add_child(storm)
+	play_row.add_child(storm)
+	var blitz = UIKit.button("⚔️ Блиц-дуэль с Робиком\n(Кто быстрее зажжёт 8 лампочек!)", Color("ae3ec9"), 21, Vector2(0, 84))
+	blitz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	blitz.pressed.connect(_blitz_menu)
+	play_row.add_child(blitz)
+	area.add_child(play_row)
 
 	# Карта сундучков по таблицам ×2..×9
 	area.add_child(UIKit.label("🎁 Сундучки таблицы умножения — открой каждый!", 22, UIKit.C_TEXT, "bold", HORIZONTAL_ALIGNMENT_CENTER))
@@ -452,15 +473,14 @@ func _tr_answer(v: TaskView, ok: bool, given: String) -> void:
 	var first = tr_tries == 0 and not t.get("_hint", false)
 	tr_tries += 1
 	if ok:
-		Audio.sfx("correct")
-		mentor.set_state("happy", 1.2)
-		MultTrainer.record(str(t["fact"]), first, ms)
-		Profiles.record_answer(t, "first" if first else ("hint" if t.get("_hint", false) else "corrected"), given, tr_tries, t.get("_hint", false), "mult")
 		if first:
 			tr_right += 1
 			tr_combo += 1
 			tr_max_combo = maxi(tr_max_combo, tr_combo)
 			MultTrainer.record_combo(tr_max_combo)
+			Audio.play_combo_correct(tr_combo)
+			if tr_combo >= 5:
+				Profiles.unlock_sticker("lightning")
 			if tr_combo in [3, 5, 8, 10]:
 				Audio.sfx("star")
 				ConfettiBurst.burst_on(self, get_viewport_rect().size * Vector2(0.55, 0.4), 40, 0.85)
@@ -469,7 +489,11 @@ func _tr_answer(v: TaskView, ok: bool, given: String) -> void:
 				tr_reward_stars += 1
 				ConfettiBurst.burst_on(self, get_viewport_rect().size * Vector2(0.55, 0.35), 70, 1.0)
 		else:
+			Audio.sfx("correct")
 			tr_combo = 0
+		mentor.set_state("happy", 1.2)
+		MultTrainer.record(str(t["fact"]), first, ms)
+		Profiles.record_answer(t, "first" if first else ("hint" if t.get("_hint", false) else "corrected"), given, tr_tries, t.get("_hint", false), "mult")
 		await get_tree().create_timer(0.7).timeout
 		tr_idx += 1
 		_show_tr()
@@ -511,3 +535,213 @@ func _tr_finish() -> void:
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(_hub)
 	area.add_child(b)
+
+
+# ---------------- Блиц-дуэль с Робиком ----------------
+func _blitz_menu() -> void:
+	_clear("blitz_menu")
+	mentor.set_state("wave", 1.5)
+	_h("⚔️ Блиц-дуэль с Робиком", 34)
+	_p("Впереди 8 быстрых примеров! Кто первым нажмёт верный ответ, тот зажигает лампочку! Робик тоже умеет ошибаться и задумываться — попробуй его обогнать!", 21, UIKit.C_TEXT)
+	var row = UIKit.hbox(16)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var easy = UIKit.button("🙂 Дружеский темп\n(Робик думает 5–8 сек)", Color("2fc26b"), 22, Vector2(310, 108))
+	easy.pressed.connect(func(): _start_blitz(false))
+	var hard = UIKit.button("⚡ Темп чемпиона\n(Робик думает 3–5.5 сек)", Color("f08c00"), 22, Vector2(310, 108))
+	hard.pressed.connect(func(): _start_blitz(true))
+	row.add_child(easy)
+	row.add_child(hard)
+	area.add_child(row)
+
+
+func _start_blitz(hard: bool) -> void:
+	bl_hard = hard
+	bl_facts = MultTrainer.facts_for_training(Profiles.current_grade(), 8, 8)
+	bl_idx = 0
+	bl_my_score = 0
+	bl_bot_score = 0
+	bl_gen += 1
+	_show_blitz_round()
+
+
+func _show_blitz_round() -> void:
+	_clear("blitz")
+	if bl_idx >= bl_facts.size():
+		_finish_blitz()
+		return
+	bl_gen += 1
+	var my_gen = bl_gen
+	bl_round_resolved = false
+
+	# Табло гонки
+	var board = UIKit.panel(Color("f3f0ff"), 20, 14)
+	var bv = UIKit.vbox(8)
+	bl_score_lbl = UIKit.label("Раунд %d / %d  ·  Ты %d : %d 🤖 Робик" % [bl_idx + 1, bl_facts.size(), bl_my_score, bl_bot_score], 22, UIKit.C_TEXT, "title", HORIZONTAL_ALIGNMENT_CENTER)
+	bv.add_child(bl_score_lbl)
+
+	var r_you = UIKit.hbox(10)
+	r_you.add_child(UIKit.nowrap(UIKit.label("🧑 Ты:", 18, UIKit.C_PRIMARY, "bold")))
+	bl_my_bar = ProgressBar.new()
+	bl_my_bar.max_value = bl_facts.size()
+	bl_my_bar.value = bl_my_score
+	bl_my_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bl_my_bar.custom_minimum_size = Vector2(0, 18)
+	bl_my_bar.show_percentage = false
+	r_you.add_child(bl_my_bar)
+	bv.add_child(r_you)
+
+	var r_bot = UIKit.hbox(10)
+	r_bot.add_child(UIKit.nowrap(UIKit.label("🤖 Робик:", 18, Color("ae3ec9"), "bold")))
+	bl_bot_bar = ProgressBar.new()
+	bl_bot_bar.max_value = bl_facts.size()
+	bl_bot_bar.value = bl_bot_score
+	bl_bot_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bl_bot_bar.custom_minimum_size = Vector2(0, 18)
+	bl_bot_bar.show_percentage = false
+	r_bot.add_child(bl_bot_bar)
+	bv.add_child(r_bot)
+
+	bl_bot_status = UIKit.label("🤖 Робик крутит шестерёнки и считает…", 19, Color("5f3dc4"), "bold", HORIZONTAL_ALIGNMENT_CENTER)
+	bv.add_child(bl_bot_status)
+	board.add_child(bv)
+	area.add_child(board)
+
+	# Генерация быстрого примера с 4 кнопками
+	var k = str(bl_facts[bl_idx])
+	var ab = MultTrainer.parse_key(k)
+	var a = int(ab[0])
+	var b = int(ab[1])
+	if randi() % 2 == 0:
+		var tmp = a
+		a = b
+		b = tmp
+	var prod = a * b
+	var ask_factor = randi() % 3 == 0
+	var prompt = "%d · ? = %d" % [a, prod] if ask_factor else "%d · %d = ?" % [a, b]
+	var ans = b if ask_factor else prod
+	var opts = [str(ans)]
+	var deltas = [-2, -1, 1, 2, a, -a, b, 3, -3, 10]
+	deltas.shuffle()
+	for d in deltas:
+		var cand = ans + int(d)
+		if cand >= 0 and not opts.has(str(cand)):
+			opts.append(str(cand))
+		if opts.size() >= 4:
+			break
+	opts.shuffle()
+
+	area.add_child(UIKit.label(prompt, 44, UIKit.C_TEXT, "title", HORIZONTAL_ALIGNMENT_CENTER))
+	var grid = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var btns: Array = []
+	for o in opts:
+		var val: String = str(o)
+		var ob = UIKit.chip_button(val, Color.WHITE, UIKit.C_TEXT, 32)
+		ob.custom_minimum_size = Vector2(0, 86)
+		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ob.pressed.connect(func(): _blitz_pick(ob, val, str(ans), k, btns))
+		grid.add_child(ob)
+		btns.append(ob)
+	area.add_child(grid)
+
+	# Случайное поведение Робика: иногда ошибается, иногда медлит
+	mentor.set_state("think", 2.0)
+	var think_sec = randf_range(3.0, 5.5) if bl_hard else randf_range(4.8, 7.8)
+	var will_blunder = randf() < (0.24 if bl_hard else 0.34)
+	get_tree().create_timer(think_sec).timeout.connect(func():
+		if not is_instance_valid(self) or view_name != "blitz" or bl_gen != my_gen or bl_round_resolved:
+			return
+		if will_blunder:
+			bl_bot_status.text = "🤖 Ой! Робик нажал не ту кнопку и задумался! Твой шанс!"
+			mentor.set_state("support", 1.2)
+			Audio.sfx("tick")
+			# Робик передумывает ещё через 3 секунды, если игрок ещё не ответил
+			get_tree().create_timer(3.2).timeout.connect(func():
+				if not is_instance_valid(self) or view_name != "blitz" or bl_gen != my_gen or bl_round_resolved:
+					return
+				_bot_scores_round())
+		else:
+			_bot_scores_round())
+
+
+func _bot_scores_round() -> void:
+	bl_round_resolved = true
+	bl_bot_score += 1
+	bl_bot_bar.value = bl_bot_score
+	bl_score_lbl.text = "Раунд %d / %d  ·  Ты %d : %d 🤖 Робик" % [bl_idx + 1, bl_facts.size(), bl_my_score, bl_bot_score]
+	bl_bot_status.text = "🤖 Робик успел первым! Но ты тоже ответь, чтобы пойти дальше →"
+	mentor.set_state("wave", 1.0)
+	Audio.sfx("pop")
+
+
+func _blitz_pick(btn: Button, val: String, ans: String, k: String, btns: Array) -> void:
+	if val == ans:
+		for x in btns:
+			x.disabled = true
+		UIKit.set_chip_style(btn, UIKit.C_OK_L, UIKit.C_TEXT, UIKit.C_OK)
+		var won_round = not bl_round_resolved
+		bl_round_resolved = true
+		MultTrainer.record(k, true, 3000 if won_round else 6500)
+		if won_round:
+			bl_my_score += 1
+			bl_my_bar.value = bl_my_score
+			Audio.play_combo_correct(bl_my_score)
+			mentor.set_state("support", 0.9)
+			bl_bot_status.text = "⚡ МОЛНИЯ! Ты обогнал Робика!"
+		else:
+			Audio.sfx("correct")
+			bl_bot_status.text = "✔ Верно! Двигаемся дальше!"
+		bl_score_lbl.text = "Раунд %d / %d  ·  Ты %d : %d 🤖 Робик" % [bl_idx + 1, bl_facts.size(), bl_my_score, bl_bot_score]
+		var cur_gen = bl_gen
+		await get_tree().create_timer(0.8).timeout
+		if not is_instance_valid(self) or view_name != "blitz" or bl_gen != cur_gen:
+			return
+		bl_idx += 1
+		_show_blitz_round()
+	else:
+		btn.disabled = true
+		UIKit.set_chip_style(btn, UIKit.C_BAD_L, UIKit.C_TEXT, UIKit.C_BAD)
+		UIKit.shake(btn)
+		Audio.sfx("wrong")
+		MultTrainer.record(k, false, 7000)
+
+
+func _finish_blitz() -> void:
+	_clear("blitz_done")
+	var won = bl_my_score > bl_bot_score
+	var draw = bl_my_score == bl_bot_score
+	var stars = 3 if won else (2 if draw else 1)
+	Profiles.progress()["stars"] = int(Profiles.progress().get("stars", 0)) + stars
+	if won:
+		Profiles.add_treats(1)
+		Profiles.unlock_sticker("blitz_cup")
+		mentor.set_state("finish")
+		Audio.sfx("levelup")
+		ConfettiBurst.burst_on(self, get_viewport_rect().size * Vector2(0.55, 0.35), 100, 1.2)
+		_h("🏆 ПОБЕДА В БЛИЦ-ДУЭЛИ!", 36)
+		_p("Ты обыграл Робика со счётом %d : %d! Получай +%d ⭐, +1 🍪 для питомца и наклейку «Кубок блиц-дуэли»!" % [bl_my_score, bl_bot_score, stars], 22, UIKit.C_OK)
+	elif draw:
+		mentor.set_state("happy", 2.0)
+		Audio.sfx("star")
+		_h("🤝 Боевая ничья!", 36)
+		_p("Счёт %d : %d! Робик жмёт тебе руку! Награда: +%d ⭐." % [bl_my_score, bl_bot_score, stars], 22, UIKit.C_PRIMARY)
+	else:
+		mentor.set_state("wave", 2.0)
+		Audio.sfx("chime")
+		_h("🤖 Робик в этот раз чуть быстрее!", 34)
+		_p("Счёт %d : %d. Ты всё равно молодец и получил +%d ⭐ за тренировку! Попробуй ещё раз!" % [bl_my_score, bl_bot_score, stars], 22, UIKit.C_TEXT)
+	Profiles.update_streak()
+	Profiles.save_progress()
+	Achievements.check_all()
+	var row = UIKit.hbox(14)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var again = UIKit.button("⚔️ Реванш!", Color("ae3ec9"), 24, Vector2(220, 74))
+	again.pressed.connect(func(): _start_blitz(bl_hard))
+	var back = UIKit.button("В мастерскую", UIKit.C_OK, 24, Vector2(240, 74))
+	back.pressed.connect(_hub)
+	row.add_child(again)
+	row.add_child(back)
+	area.add_child(row)

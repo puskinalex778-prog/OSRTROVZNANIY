@@ -252,6 +252,14 @@ func sfx(name: String, pitch: float = 1.0) -> void:
 	_sfx_players[0].play()
 
 
+## Звонкая музыкальная лестница комбо (как в Duolingo): с каждым верным ответом подряд
+## тон повышается по ступеням мажорной пентатоники.
+func play_combo_correct(streak: int) -> void:
+	var scale_pitches := [1.0, 1.122, 1.26, 1.335, 1.498, 1.682]
+	var idx = clampi(streak - 1, 0, scale_pitches.size() - 1)
+	sfx("correct", scale_pitches[idx])
+
+
 # ---------------- речь ----------------
 func _pick_tts_voices() -> void:
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):

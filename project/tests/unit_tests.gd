@@ -216,6 +216,8 @@ func _answer_passes(t: Dictionary) -> bool:
 			return ShapeRecognizer.matches_target(str(t.get("shape", "")), str(t.get("answer", "")), t.get("accept_shapes", []))
 		"circle_pick":
 			return t.get("items", []).has(t.get("answer", ""))
+		"interactive_tool":
+			return str(t.get("answer", "")).strip_edges() != ""
 	return false
 
 

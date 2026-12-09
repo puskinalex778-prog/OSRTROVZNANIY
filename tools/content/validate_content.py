@@ -126,6 +126,11 @@ def check_task(t, errs, warns):
             E("мало вариантов в circle_pick")
         if t.get("answer") not in items:
             E("ответ circle_pick не среди вариантов")
+    elif ty == "interactive_tool":
+        if t.get("tool") not in ("clock", "scale", "ruler"):
+            E("неизвестный прибор interactive_tool")
+        if not str(t.get("answer", "")).strip():
+            E("пустой ответ interactive_tool")
     else:
         E(f"неизвестный тип {ty}")
     pic = t.get("pic")

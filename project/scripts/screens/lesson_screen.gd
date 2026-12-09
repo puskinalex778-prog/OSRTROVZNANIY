@@ -17,6 +17,7 @@ var task_time = 0.0
 var started_at = 0.0
 var solved = 0
 var first_ok = 0
+var streak = 0
 var results: Array = []
 
 var mentor: CharacterView
@@ -44,7 +45,7 @@ func setup(params: Dictionary) -> void:
 	elif queue.size() > 0:
 		subj = str(queue[0].get("subject", "math"))
 	Audio.music_subject(subj)
-	var title = Content.topic_info(topic_id).get("title", "") if topic_id != "" else ("Работа над ошибками" if mode == "review" else "Задания от родителей")
+	var title = Content.topic_info(topic_id).get("title", "") if topic_id != "" else ("🎁 Задачка дня" if mode == "daily" else ("Работа над ошибками" if mode == "review" else "Задания от родителей"))
 	var bar = UIKit.top_bar(title, Router.back)
 	progress = ProgressBar.new()
 	progress.custom_minimum_size = Vector2(220, 26)
@@ -96,6 +97,15 @@ func setup(params: Dictionary) -> void:
 func _build_queue(params: Dictionary) -> Array:
 	var out = []
 	match mode:
+		"daily":
+			var g = Profiles.current_grade()
+			for s in ["math", "rus", "eng"]:
+				var tps = Content.topics(g, s)
+				if not tps.is_empty():
+					var tp = tps[randi() % mini(tps.size(), 6)]
+					var ts = Content.tasks(tp["id"])
+					if not ts.is_empty():
+						out.append(ts[randi() % ts.size()])
 		"review":
 			for tid in TaskView.shuffled(Profiles.open_errors()):
 				var t = Content.task(tid)
@@ -220,7 +230,6 @@ func _on_submitted(ok: bool, given: String) -> void:
 	var t: Dictionary = queue[idx]
 	tries += 1
 	if ok:
-		Audio.sfx("correct")
 		mentor.set_state("happy", 1.6)
 		ConfettiBurst.burst_on(self, get_viewport_rect().size * Vector2(0.56, 0.45), 48, 0.9)
 		var outcome = "first"
@@ -231,13 +240,22 @@ func _on_submitted(ok: bool, given: String) -> void:
 		solved += 1
 		if outcome == "first":
 			first_ok += 1
+			streak += 1
+			Audio.play_combo_correct(streak)
+			if streak >= 2:
+				UIKit.toast(self, "🔥 Серия ×%d подряд!" % streak, Color("e8590c"), 1.3)
+		else:
+			streak = 0
+			Audio.sfx("correct")
 		_record(t, outcome, given)
 		_feedback(true, ["Верно!", "Отлично!", "Молодец!" if UIKit.gender_word("b", "g") == "b" else "Умница!", "Так держать!", "Супер!"][randi() % 5], str(t.get("explanation", "")))
 	elif tries < 2:
+		streak = 0
 		Audio.sfx("wrong")
 		mentor.set_state("support", 2.0)
 		_feedback_retry()
 	else:
+		streak = 0
 		Audio.sfx("wrong")
 		mentor.set_state("support", 2.5)
 		view.reveal_answer()
@@ -313,6 +331,10 @@ func _finish() -> void:
 	else:
 		if mode == "assigned":
 			Profiles.progress()["assigned"] = []
+		elif mode == "daily" and solved * 10 >= queue.size() * 6:
+			var got_sticker = Profiles.complete_daily_quest()
+			if got_sticker != "":
+				res["daily_reward"] = got_sticker
 		Profiles.progress()["sessions"].append({"topic": mode, "ts": int(Time.get_unix_time_from_system()), "min": snappedf(minutes, 0.1),
 			"total": queue.size(), "solved": solved, "first": first_ok, "mode": mode})
 		Profiles.save_progress()
@@ -341,8 +363,10 @@ func _show_result(res: Dictionary) -> void:
 		UIKit.pop_in(srow)
 	var head = "Тема пройдена!" if res.get("newly_done", false) else ("Хорошая работа!" if solved * 10 >= queue.size() * 6 else "Попробуем ещё раз?")
 	if topic_id == "":
-		head = "Повторение завершено!"
+		head = "🎁 Задачка дня выполнена!" if mode == "daily" else "Повторение завершено!"
 	card_box.add_child(UIKit.label(head, 40, UIKit.C_TEXT, "title", HORIZONTAL_ALIGNMENT_CENTER))
+	if mode == "daily" and solved * 10 >= queue.size() * 6:
+		card_box.add_child(UIKit.label("Награда: +3 ⭐, +2 🍪 для питомца и наклейка «%s»!" % str(res.get("daily_reward", "Сундучок дня")), 22, Color("e8590c"), "bold", HORIZONTAL_ALIGNMENT_CENTER))
 	var corrected = 0
 	var hinted = 0
 	for r in results:

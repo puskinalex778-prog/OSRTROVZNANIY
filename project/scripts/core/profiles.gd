@@ -141,7 +141,9 @@ func delete_profile(id: String) -> void:
 # ---------------- прогресс ----------------
 func _new_progress(id: String) -> Dictionary:
 	return {"profile_id": id, "grades": {}, "answers": [], "errors": {}, "sessions": [], "mult": {}, "achievements": {},
-		"assigned": [], "daily": {}, "stars": 0}
+		"assigned": [], "daily": {}, "stars": 0, "treats": 2, "streak_days": 0, "streak_last": "", "streak_freeze": 1,
+		"daily_quest_day": "", "hero_island": {"house": false, "tree": false, "lantern": false, "pet": "", "pet_xp": {}},
+		"stickers": {"owned": [], "favorite": ""}}
 
 
 func migrate(p: Dictionary, from_version: int) -> Dictionary:
@@ -151,12 +153,31 @@ func migrate(p: Dictionary, from_version: int) -> Dictionary:
 			p["assigned"] = []
 		if not p.has("daily"):
 			p["daily"] = {}
-	for k in ["grades", "errors", "mult", "achievements", "daily"]:
+	for k in ["grades", "errors", "mult", "achievements", "daily", "hero_island", "stickers"]:
 		if typeof(p.get(k)) != TYPE_DICTIONARY:
 			p[k] = {}
 	for k in ["answers", "sessions", "assigned"]:
 		if typeof(p.get(k)) != TYPE_ARRAY:
 			p[k] = []
+	if not p.has("treats"):
+		p["treats"] = 2
+	if not p.has("streak_days"):
+		p["streak_days"] = 0
+	if not p.has("streak_last"):
+		p["streak_last"] = ""
+	if not p.has("streak_freeze"):
+		p["streak_freeze"] = 1
+	if not p.has("daily_quest_day"):
+		p["daily_quest_day"] = ""
+	var hi: Dictionary = p["hero_island"]
+	if not hi.has("house"): hi["house"] = false
+	if not hi.has("tree"): hi["tree"] = false
+	if not hi.has("lantern"): hi["lantern"] = false
+	if not hi.has("pet"): hi["pet"] = ""
+	if typeof(hi.get("pet_xp")) != TYPE_DICTIONARY: hi["pet_xp"] = {}
+	var st: Dictionary = p["stickers"]
+	if typeof(st.get("owned")) != TYPE_ARRAY: st["owned"] = []
+	if not st.has("favorite"): st["favorite"] = ""
 	return p
 
 
@@ -286,6 +307,7 @@ func record_answer(task: Dictionary, outcome: String, given: String, tries: int,
 			e2["repeat_ok"] = int(e2.get("repeat_ok", 0)) + 1
 			e2["status"] = "fixed" if int(e2["repeat_ok"]) >= 2 else "improving"
 	# сохраняем после каждого ответа: при внезапном закрытии теряется не больше одного ответа
+	update_streak()
 	save_progress()
 
 
@@ -309,8 +331,15 @@ func finish_lesson(topic_id: String, solved: int, first_ok: int, total: int, min
 		st["stars"] = stars
 	if ratio >= 0.6:
 		st["status"] = "done"
+		add_treats(1)
+		var info = Content.topic_info(topic_id)
+		var subj = str(info.get("subject", ""))
+		var subj_stickers = {"math": "abacus", "rus": "quill", "world": "dino_globe", "eng": "compass_eng", "read": "magic_book"}
+		if subj_stickers.has(subj):
+			unlock_sticker(subj_stickers[subj])
 	elif st["status"] != "done":
 		st["status"] = "started"
+	update_streak()
 	progress()["sessions"].append({"topic": topic_id, "ts": int(Time.get_unix_time_from_system()), "min": snappedf(minutes, 0.1),
 		"total": total, "solved": solved, "first": first_ok, "mode": mode})
 	if progress()["sessions"].size() > 1500:
@@ -442,3 +471,107 @@ func world_state(id: String = "") -> Dictionary:
 		"has_sun": has_sun,
 		"has_flag": has_flag,
 	}
+
+
+# ---------------- серия дней, задачка дня, вкусняшки, наклейки ----------------
+const STICKERS := [
+	{"id": "abacus", "title": "Золотой счётчик", "desc": "За пройденную тему по математике", "art": "rewards/star", "icon": "🧮"},
+	{"id": "quill", "title": "Волшебное перо", "desc": "За пройденную тему по русскому языку", "art": "stickers/quill_scroll", "icon": "🪶"},
+	{"id": "dino_globe", "title": "Исследователь мира", "desc": "За пройденную тему по окружающему миру", "art": "rewards/globe", "icon": "🦕"},
+	{"id": "compass_eng", "title": "Капитан Hello", "desc": "За пройденную тему по английскому", "art": "rewards/compass", "icon": "🚌"},
+	{"id": "magic_book", "title": "Книга сказок", "desc": "За пройденную тему по чтению", "art": "rewards/book", "icon": "📖"},
+	{"id": "lightning", "title": "Молния умножения", "desc": "За серию 5+ подряд в умножении", "art": "rewards/rocket", "icon": "⚡"},
+	{"id": "blitz_cup", "title": "Кубок блиц-дуэли", "desc": "За победу над Робиком в блиц-дуэли", "art": "rewards/trophy", "icon": "🏆"},
+	{"id": "daily_chest", "title": "Сундучок дня", "desc": "За прохождение Задачки дня", "art": "rewards/gem", "icon": "🎁"},
+	{"id": "streak_5", "title": "Радужный огонёк", "desc": "За 5 дней занятий подряд", "art": "rewards/rainbow", "icon": "🔥"},
+	{"id": "pet_friend", "title": "Верный друг", "desc": "За дружбу с питомцем на своём острове", "art": "rewards/heart_gear", "icon": "🐾"},
+]
+
+
+func _day_index(date_str: String) -> int:
+	var parts = date_str.split("-")
+	if parts.size() != 3:
+		return 0
+	var y = int(parts[0])
+	var m = int(parts[1])
+	var d = int(parts[2])
+	return int(Time.get_unix_time_from_datetime_dict({"year": y, "month": m, "day": d, "hour": 12, "minute": 0, "second": 0}) / 86400)
+
+
+func update_streak(id: String = "") -> int:
+	var pr = progress(id)
+	var today = Time.get_date_string_from_system()
+	var last = str(pr.get("streak_last", ""))
+	if last == today:
+		if int(pr.get("streak_days", 0)) <= 0:
+			pr["streak_days"] = 1
+		return int(pr["streak_days"])
+	var gap = (_day_index(today) - _day_index(last)) if last != "" else 999
+	if gap == 1:
+		pr["streak_days"] = int(pr.get("streak_days", 0)) + 1
+	elif gap == 2 and int(pr.get("streak_freeze", 0)) > 0 and int(pr.get("streak_days", 0)) > 0:
+		pr["streak_freeze"] = int(pr["streak_freeze"]) - 1
+		pr["streak_days"] = int(pr.get("streak_days", 0)) + 1
+	else:
+		pr["streak_days"] = 1
+	pr["streak_last"] = today
+	if int(pr["streak_days"]) % 5 == 0:
+		pr["streak_freeze"] = mini(3, int(pr.get("streak_freeze", 0)) + 1)
+		unlock_sticker("streak_5", id)
+	return int(pr["streak_days"])
+
+
+func treats_count(id: String = "") -> int:
+	return int(progress(id).get("treats", 0))
+
+
+func add_treats(amount: int, id: String = "") -> int:
+	var pr = progress(id)
+	pr["treats"] = maxi(0, int(pr.get("treats", 0)) + amount)
+	return int(pr["treats"])
+
+
+func is_daily_quest_done(id: String = "") -> bool:
+	return str(progress(id).get("daily_quest_day", "")) == Time.get_date_string_from_system()
+
+
+func complete_daily_quest(id: String = "") -> String:
+	var pr = progress(id)
+	pr["daily_quest_day"] = Time.get_date_string_from_system()
+	pr["stars"] = int(pr.get("stars", 0)) + 3
+	add_treats(2, id)
+	update_streak(id)
+	var got = unlock_sticker("daily_chest", id)
+	if not got:
+		for st in STICKERS:
+			if unlock_sticker(st["id"], id):
+				got = true
+				save_progress(id)
+				return str(st["title"])
+	save_progress(id)
+	return "Сундучок дня" if got else ""
+
+
+func unlock_sticker(sticker_id: String, id: String = "") -> bool:
+	var pr = progress(id)
+	if typeof(pr.get("stickers")) != TYPE_DICTIONARY:
+		pr["stickers"] = {"owned": [], "favorite": ""}
+	var owned: Array = pr["stickers"].get("owned", [])
+	if owned.has(sticker_id):
+		return false
+	owned.append(sticker_id)
+	pr["stickers"]["owned"] = owned
+	if str(pr["stickers"].get("favorite", "")) == "":
+		pr["stickers"]["favorite"] = sticker_id
+	return true
+
+
+func favorite_sticker_icon(id: String = "") -> String:
+	var pr = progress(id)
+	var fav = str(pr.get("stickers", {}).get("favorite", ""))
+	if fav == "":
+		return ""
+	for st in STICKERS:
+		if st["id"] == fav:
+			return str(st["icon"])
+	return ""

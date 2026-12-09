@@ -7,7 +7,7 @@
 """
 import random
 
-TYPES = {"choice", "multi", "input", "fill", "match", "sort", "order", "build", "fix", "tf", "listen"}
+TYPES = {"choice", "multi", "input", "fill", "match", "sort", "order", "build", "fix", "tf", "listen", "draw_shape", "circle_pick", "interactive_tool"}
 
 
 def _base(t, prompt, expl, hint, skill=None, pic=None, text=None, audio=None):
@@ -129,6 +129,14 @@ def circle_pick(prompt, items, answer, expl, hint=None, **kw):
     d = _base("circle_pick", prompt, expl, hint or "Обведи пальцем правильный вариант.", **kw)
     d["items"] = [str(x) for x in items]
     d["answer"] = str(answer)
+    return d
+
+
+def interactive_tool(prompt, tool, answer, expl, hint=None, skill=None, pic=None, text=None, audio=None, **kw):
+    d = _base("interactive_tool", prompt, expl, hint or "Настрой прибор пальцем или кнопками.", skill=skill, pic=pic, text=text, audio=audio)
+    d["tool"] = str(tool)
+    d["answer"] = str(answer)
+    d.update(kw)
     return d
 
 

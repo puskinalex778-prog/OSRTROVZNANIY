@@ -146,10 +146,31 @@ static func build_theme() -> Theme:
 	th.set_stylebox("grabber_pressed", "VScrollBar", grab)
 	th.set_stylebox("scroll", "VScrollBar", sb(Color(0, 0, 0, 0.06), 8, 0, Color.TRANSPARENT, 0, 4))
 	# Слайдер
-	th.set_stylebox("slider", "HSlider", sb(Color("ced4f0"), 8, 0, Color.TRANSPARENT, 0, 4))
-	th.set_stylebox("grabber_area", "HSlider", sb(C_PRIMARY, 8, 0, Color.TRANSPARENT, 0, 4))
-	th.set_stylebox("grabber_area_highlight", "HSlider", sb(C_PRIMARY, 8, 0, Color.TRANSPARENT, 0, 4))
+	var sl_bg = sb(Color("dce2f8"), 8, 1, Color("bac6f0"), 0, 0)
+	sl_bg.content_margin_top = 7
+	sl_bg.content_margin_bottom = 7
+	var sl_fill = sb(C_PRIMARY, 8, 0, Color.TRANSPARENT, 0, 0)
+	sl_fill.content_margin_top = 7
+	sl_fill.content_margin_bottom = 7
+	var sl_fill_hi = sb(C_PRIMARY.lightened(0.08), 8, 0, Color.TRANSPARENT, 0, 0)
+	sl_fill_hi.content_margin_top = 7
+	sl_fill_hi.content_margin_bottom = 7
+	th.set_stylebox("slider", "HSlider", sl_bg)
+	th.set_stylebox("grabber_area", "HSlider", sl_fill)
+	th.set_stylebox("grabber_area_highlight", "HSlider", sl_fill_hi)
+	var grab_norm = _make_slider_grabber(34, Color.WHITE, C_PRIMARY, C_PRIMARY)
+	var grab_hi = _make_slider_grabber(38, Color("eef1ff"), C_PRIMARY_D, C_PRIMARY_D)
+	var grab_dis = _make_slider_grabber(32, Color("f1f3f8"), Color("adb5bd"), Color("adb5bd"))
+	th.set_icon("grabber", "HSlider", grab_norm)
+	th.set_icon("grabber_highlight", "HSlider", grab_hi)
+	th.set_icon("grabber_disabled", "HSlider", grab_dis)
 	# Чекбокс
+	var tog_on = _make_toggle_icon(true)
+	var tog_off = _make_toggle_icon(false)
+	th.set_icon("checked", "CheckButton", tog_on)
+	th.set_icon("unchecked", "CheckButton", tog_off)
+	th.set_icon("checked_disabled", "CheckButton", tog_on)
+	th.set_icon("unchecked_disabled", "CheckButton", tog_off)
 	th.set_color("font_color", "CheckButton", C_TEXT)
 	th.set_color("font_hover_color", "CheckButton", C_TEXT)
 	th.set_color("font_pressed_color", "CheckButton", C_TEXT)
@@ -162,6 +183,61 @@ static func build_theme() -> Theme:
 	# Подсказки
 	th.set_stylebox("panel", "TooltipPanel", sb(C_TEXT, 10))
 	return th
+
+
+static func _make_slider_grabber(sz: int, fill: Color, ring: Color, dot: Color) -> ImageTexture:
+	var img = Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var c = Vector2(sz - 1, sz - 1) * 0.5
+	var r_out = float(sz) * 0.5 - 1.5
+	var r_in = r_out - 4.2
+	var r_dot = 4.2
+	for y in sz:
+		for x in sz:
+			var d = Vector2(x, y).distance_to(c)
+			if d > r_out + 1.2:
+				continue
+			var alpha = clampf(r_out + 0.8 - d, 0.0, 1.0)
+			var col = ring
+			if d < r_in:
+				var t_in = clampf(r_in - d, 0.0, 1.0)
+				col = ring.lerp(fill, t_in)
+			if d < r_dot + 0.8:
+				var t_d = clampf(r_dot + 0.4 - d, 0.0, 1.0)
+				col = col.lerp(dot, t_d)
+			col.a *= alpha
+			img.set_pixel(x, y, col)
+	return ImageTexture.create_from_image(img)
+
+
+static func _make_toggle_icon(on: bool) -> ImageTexture:
+	var w = 62
+	var h = 34
+	var img = Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var r = 15.5
+	var c1 = Vector2(17.0, 17.0)
+	var c2 = Vector2(45.0, 17.0)
+	var bg = C_OK if on else Color("c4cbe6")
+	var bd = C_OK.darkened(0.18) if on else Color("a5aecf")
+	var knob_c = c2 if on else c1
+	var knob_r = 11.2
+	for y in h:
+		for x in w:
+			var p = Vector2(x, y)
+			var cx = clampf(p.x, c1.x, c2.x)
+			var dist_cap = p.distance_to(Vector2(cx, c1.y))
+			if dist_cap > r + 1.2:
+				continue
+			var a = clampf(r + 0.6 - dist_cap, 0.0, 1.0)
+			var col = bd if dist_cap > r - 1.8 else bg
+			var dk = p.distance_to(knob_c)
+			if dk < knob_r + 1.0:
+				var tk = clampf(knob_r + 0.5 - dk, 0.0, 1.0)
+				col = col.lerp(Color.WHITE, tk)
+			col.a *= a
+			img.set_pixel(x, y, col)
+	return ImageTexture.create_from_image(img)
 
 
 # ---------- фабрика элементов ----------
@@ -230,8 +306,12 @@ static func chip_button(text: String, bg: Color = Color("f7f8ff"), fg: Color = C
 	set_chip_style(b, bg, fg, border)
 	if text.length() > 18:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size.x = clampf(text.length() * size * 0.3, 200.0, 420.0)
+		b.custom_minimum_size.x = clampf(text.length() * size * 0.54 + 44.0, 240.0, 460.0)
 	return b
+
+
+static func ensure_min_size(c: Control, min_sz: Vector2) -> void:
+	c.custom_minimum_size = Vector2(maxf(c.custom_minimum_size.x, min_sz.x), maxf(c.custom_minimum_size.y, min_sz.y))
 
 
 static func set_chip_style(b: Button, bg: Color, fg: Color = C_TEXT, border: Color = Color("c9cff0")) -> void:

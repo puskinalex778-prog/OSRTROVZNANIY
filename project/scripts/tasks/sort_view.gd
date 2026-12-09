@@ -43,7 +43,7 @@ func build() -> void:
 		var txt = str(it[0])
 		_place[txt] = -1
 		var b = UIKit.chip_button(txt, Color("ffffff"), UIKit.C_TEXT, 22)
-		b.custom_minimum_size = Vector2(104, 64)
+		UIKit.ensure_min_size(b, Vector2(104, 64))
 		_cards[txt] = b
 		_pool.add_child(b)
 		_drag.register_card(b, txt)

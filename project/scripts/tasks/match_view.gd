@@ -103,7 +103,7 @@ func build() -> void:
 
 	for r in rights:
 		var b = UIKit.chip_button(r, Color("ffffff"), UIKit.C_TEXT, 22)
-		b.custom_minimum_size = Vector2(110, 62)
+		UIKit.ensure_min_size(b, Vector2(110, 62))
 		b.set_meta("txt", r)
 		_pool.add_child(b)
 		_all_cards.append(b)

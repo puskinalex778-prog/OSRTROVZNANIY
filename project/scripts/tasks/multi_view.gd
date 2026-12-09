@@ -12,7 +12,7 @@ func build() -> void:
 	for o in TaskView.shuffled(task.get("options", [])):
 		var val = str(o)
 		var b = UIKit.chip_button(val, Color.WHITE, UIKit.C_TEXT, 24)
-		b.custom_minimum_size = Vector2(160, 76)
+		UIKit.ensure_min_size(b, Vector2(160, 76))
 		b.pressed.connect(func(): _toggle(val))
 		box.add_child(b)
 		_buttons[val] = b

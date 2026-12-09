@@ -14,9 +14,13 @@ func build() -> void:
 	var line = UIKit.flow(8)
 	line.alignment = FlowContainer.ALIGNMENT_CENTER
 	var toks: Array = task.get("tokens", [])
+	var max_tok_len = 0
+	for tk in toks:
+		max_tok_len = maxi(max_tok_len, str(tk).length())
+	var tok_sz = 24 if max_tok_len > 14 else 28
 	for i in toks.size():
-		var b = UIKit.chip_button(str(toks[i]), Color("fffdf5"), UIKit.C_TEXT, 28, Color("ffe066"))
-		b.custom_minimum_size = Vector2(60, 72)
+		var b = UIKit.chip_button(str(toks[i]), Color("fffdf5"), UIKit.C_TEXT, tok_sz, Color("ffe066"))
+		UIKit.ensure_min_size(b, Vector2(60, 72))
 		var idx = i
 		b.pressed.connect(func(): _pick_token(idx))
 		line.add_child(b)
@@ -28,8 +32,8 @@ func build() -> void:
 	add_child(_opts_box)
 	for o in TaskView.shuffled(task.get("options", [])):
 		var val = str(o)
-		var ob = UIKit.chip_button(val, Color.WHITE, UIKit.C_TEXT, 26)
-		ob.custom_minimum_size = Vector2(120, 70)
+		var ob = UIKit.chip_button(val, Color.WHITE, UIKit.C_TEXT, 22 if val.length() > 22 else 26)
+		UIKit.ensure_min_size(ob, Vector2(120, 70))
 		ob.pressed.connect(func(): _pick_repl(val))
 		_opts_box.add_child(ob)
 		_opt_buttons[val] = ob

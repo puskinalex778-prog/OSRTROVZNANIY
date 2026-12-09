@@ -226,10 +226,7 @@ func _tutorial() -> void:
 	_panel.add_child(demo)
 	var trow = UIKit.hbox(14)
 	trow.alignment = BoxContainer.ALIGNMENT_CENTER
-	var skip_first = UIKit.button("Пропустить первые задания ⏭", Color("6c757d"), 22, Vector2(330, 72))
-	skip_first.pressed.connect(_next)
-	trow.add_child(skip_first)
-	var ok = UIKit.button("Понятно, дальше →", UIKit.C_OK, 26, Vector2(300, 72))
+	var ok = UIKit.button("Понятно, дальше →", UIKit.C_OK, 26, Vector2(320, 72))
 	ok.pressed.connect(_next)
 	trow.add_child(ok)
 	_panel.add_child(trow)

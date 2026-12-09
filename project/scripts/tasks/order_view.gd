@@ -72,9 +72,10 @@ func build() -> void:
 	var items: Array = ans.duplicate()
 	items.append_array(task.get("extra", []))
 	for txt in TaskView.shuffled_not_same(items):
-		var b = UIKit.chip_button(str(txt), Color("ffffff"), UIKit.C_TEXT, 24)
-		b.custom_minimum_size = Vector2(78, 64)
-		b.set_meta("txt", str(txt))
+		var s_txt = str(txt)
+		var b = UIKit.chip_button(s_txt, Color("ffffff"), UIKit.C_TEXT, 22 if s_txt.length() > 18 else 24)
+		UIKit.ensure_min_size(b, Vector2(78, 64))
+		b.set_meta("txt", s_txt)
 		_pool.add_child(b)
 		_all.append(b)
 		_card_slot[b] = -1

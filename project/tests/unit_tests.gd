@@ -310,7 +310,7 @@ func _mm(pos: Vector2) -> void:
 
 
 func test_touch_scroll() -> void:
-	var list = UIKit.vbox(10)
+	var list = UIKit.vbox(0)
 	for i in 30:
 		var b = UIKit.button("Кнопка %d" % i, UIKit.C_PRIMARY, 22, Vector2(300, 80))
 		b.pressed.connect(func(): _taps += 1)
@@ -337,6 +337,7 @@ func test_touch_scroll() -> void:
 	# обычное касание кнопки по-прежнему работает
 	await get_tree().create_timer(1.0).timeout
 	_mm(p)
+	await get_tree().process_frame
 	_mb(p, true)
 	await get_tree().process_frame
 	_mb(p, false)

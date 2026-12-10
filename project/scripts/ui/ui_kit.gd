@@ -24,12 +24,12 @@ const C_SKY := Color("7ec8ff")
 
 const SUBJECT_COLORS := {
 	"math": Color("5b6cff"), "rus": Color("ff7a3d"), "world": Color("2fc26b"),
-	"eng": Color("a24df0"), "read": Color("1ea9bd"),
+	"eng": Color("a24df0"), "read": Color("1ea9bd"), "info": Color("087f9a"),
 }
-const SUBJECT_ICONS := {"math": "🔢", "rus": "📝", "world": "🌍", "eng": "🇬🇧", "read": "📚"}
+const SUBJECT_ICONS := {"math": "🔢", "rus": "📝", "world": "🌍", "eng": "🇬🇧", "read": "📚", "info": "💻"}
 const SUBJECT_ISLANDS := {
 	"math": "Остров Чисел", "rus": "Остров Слов", "world": "Зелёный остров",
-	"eng": "Порт Hello", "read": "Остров Сказок",
+	"eng": "Порт Hello", "read": "Остров Сказок", "info": "Остров пикселей",
 }
 
 static var _fonts := {}

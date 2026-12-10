@@ -116,7 +116,7 @@ func _run_loading() -> void:
 	if Content.registry.is_empty():
 		_fail("Не удалось прочитать список учебных тем.")
 		return
-	Audio.music("menu")
+	Audio.music("start")
 	await get_tree().process_frame
 	for i in _paths.size():
 		var path = _paths[i]

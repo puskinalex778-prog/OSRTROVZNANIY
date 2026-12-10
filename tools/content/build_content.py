@@ -22,7 +22,7 @@ PROJECT = os.path.join(ROOT, "project")
 sys.path.insert(0, HERE)
 import common  # noqa: E402
 
-SUBJ_ORDER = ["math", "rus", "world", "eng", "read"]
+SUBJ_ORDER = ["math", "rus", "world", "eng", "read", "info"]
 CONTENT_VERSION = 1
 
 
@@ -140,6 +140,8 @@ def parse_dsl(path):
                 wi = [i for i, x in enumerate(toks) if x.startswith("*") and "*" in x[1:]][0]
                 toks = [x.replace("*", "").replace("_", " ") for x in toks]
                 t = common.fix(f[0], toks, wi, f[2], _list(f[3]), f[4], H(5), **kw)
+            elif kind == "z":
+                t = dict(json.loads(f[1]), prompt=f[0], explanation=f[2], **kw)
             elif kind == "l":
                 t = common.listen(f[0], f[1], f[2], _list(f[3]), f[4], H(5), **kw)
             else:

@@ -31,6 +31,12 @@
      "topics": 41,
      "tasks": 411,
      "min_tasks_in_topic": 10
+    },
+    "info": {
+     "sections": 8,
+     "topics": 8,
+     "tasks": 80,
+     "min_tasks_in_topic": 10
     }
    },
    "3": {
@@ -62,6 +68,12 @@
      "sections": 12,
      "topics": 40,
      "tasks": 400,
+     "min_tasks_in_topic": 10
+    },
+    "info": {
+     "sections": 5,
+     "topics": 5,
+     "tasks": 50,
      "min_tasks_in_topic": 10
     }
    },
@@ -95,19 +107,25 @@
      "topics": 34,
      "tasks": 340,
      "min_tasks_in_topic": 10
+    },
+    "info": {
+     "sections": 5,
+     "topics": 5,
+     "tasks": 51,
+     "min_tasks_in_topic": 10
     }
    }
   },
   "totals": {
-   "textbooks": 15,
-   "sections": 119,
-   "topics": 560,
+   "textbooks": 18,
+   "sections": 137,
+   "topics": 578,
    "reading_works_items": 240,
-   "tasks": 5852,
+   "tasks": 6033,
    "min_tasks_in_topic": 10,
    "topics_below_min": 0,
    "uncovered_items": 0,
-   "auto_hints": 2631,
+   "auto_hints": 2812,
    "errors": 0,
    "warnings": 30
   }
@@ -3669,6 +3687,142 @@
    "uncovered": []
   },
   {
+   "id": "g2.info.devices",
+   "title": "Компьютер и его друзья",
+   "section": "Компьютер и его друзья",
+   "grade": 2,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "match": 3,
+    "choice": 4,
+    "tf": 1,
+    "sort": 1,
+    "multi": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g2.info.senses",
+   "title": "Информация вокруг нас",
+   "section": "Информация вокруг нас",
+   "grade": 2,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "match": 3,
+    "sort": 2,
+    "choice": 3,
+    "tf": 1,
+    "multi": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g2.info.sequence",
+   "title": "Порядок и алгоритмы",
+   "section": "Порядок и алгоритмы",
+   "grade": 2,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "order": 3,
+    "robot": 2,
+    "match": 1,
+    "choice": 3,
+    "build": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g2.info.online",
+   "title": "Безопасный интернет",
+   "section": "Безопасный интернет",
+   "grade": 2,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "sort": 2,
+    "multi": 1,
+    "choice": 4,
+    "order": 1,
+    "tf": 2
+   },
+   "items": 4,
+   "uncovered": []
+  },
+  {
+   "id": "g2.info.ciphers",
+   "title": "Секретные шифры и коды",
+   "section": "Секретные шифры и коды",
+   "grade": 2,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "match": 3,
+    "choice": 4,
+    "tf": 1,
+    "order": 1,
+    "sort": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g2.info.robot_loops",
+   "title": "Робот в лабиринте и циклы",
+   "section": "Робот в лабиринте и циклы",
+   "grade": 2,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "robot": 2,
+    "choice": 4,
+    "tf": 2,
+    "match": 1,
+    "order": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g2.info.logic_games",
+   "title": "Логика: И, ИЛИ, НЕ",
+   "section": "Логика: И, ИЛИ, НЕ",
+   "grade": 2,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "tf": 2,
+    "choice": 4,
+    "multi": 1,
+    "match": 1,
+    "sort": 2
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g2.info.pixels_files",
+   "title": "Пиксели, таблицы и файлы",
+   "section": "Пиксели, таблицы и файлы",
+   "grade": 2,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "choice": 4,
+    "tf": 2,
+    "match": 2,
+    "order": 1,
+    "sort": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
    "id": "g3.math.rep_addsub",
    "title": "Повторение приёмов сложения и вычитания",
    "section": "Числа от 1 до 100. Сложение и вычитание (продолжение)",
@@ -6905,6 +7059,95 @@
    "uncovered": []
   },
   {
+   "id": "g3.info.devices",
+   "title": "Устройство компьютера",
+   "section": "Устройство компьютера",
+   "grade": 3,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "sort": 2,
+    "match": 2,
+    "choice": 3,
+    "multi": 1,
+    "order": 1,
+    "tf": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g3.info.codes",
+   "title": "Кодирование",
+   "section": "Кодирование",
+   "grade": 3,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "match": 3,
+    "build": 2,
+    "choice": 2,
+    "pixel": 2,
+    "tf": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g3.info.algorithms",
+   "title": "Алгоритмы",
+   "section": "Алгоритмы",
+   "grade": 3,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "robot": 3,
+    "fix": 2,
+    "choice": 1,
+    "order": 2,
+    "tf": 1,
+    "match": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g3.info.logic",
+   "title": "Логика",
+   "section": "Логика",
+   "grade": 3,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "tf": 3,
+    "match": 1,
+    "sort": 1,
+    "multi": 1,
+    "choice": 3,
+    "order": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g3.info.online",
+   "title": "Безопасный интернет",
+   "section": "Безопасный интернет",
+   "grade": 3,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "choice": 4,
+    "tf": 1,
+    "multi": 2,
+    "sort": 1,
+    "match": 1,
+    "order": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
    "id": "g4.math.rep_num",
    "title": "Нумерация чисел до 1000",
    "section": "Числа от 1 до 1000. Повторение",
@@ -10106,6 +10349,94 @@
     "fix": 1
    },
    "items": 2,
+   "uncovered": []
+  },
+  {
+   "id": "g4.info.inside",
+   "title": "Компьютер изнутри",
+   "section": "Компьютер изнутри",
+   "grade": 4,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "match": 3,
+    "choice": 4,
+    "sort": 1,
+    "order": 1,
+    "tf": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g4.info.binary",
+   "title": "Кодирование и числа",
+   "section": "Кодирование и числа",
+   "grade": 4,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "bits": 3,
+    "choice": 2,
+    "pixel": 2,
+    "build": 1,
+    "match": 1,
+    "tf": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g4.info.algorithms",
+   "title": "Алгоритмы и исполнители",
+   "section": "Алгоритмы и исполнители",
+   "grade": 4,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "choice": 5,
+    "match": 2,
+    "robot": 1,
+    "order": 1,
+    "fix": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g4.info.sets",
+   "title": "Логика и множества",
+   "section": "Логика и множества",
+   "grade": 4,
+   "subject": "info",
+   "tasks": 10,
+   "types": {
+    "sort": 2,
+    "choice": 2,
+    "multi": 2,
+    "match": 2,
+    "order": 1,
+    "tf": 1
+   },
+   "items": 3,
+   "uncovered": []
+  },
+  {
+   "id": "g4.info.online",
+   "title": "Цифровая безопасность",
+   "section": "Цифровая безопасность",
+   "grade": 4,
+   "subject": "info",
+   "tasks": 11,
+   "types": {
+    "multi": 2,
+    "choice": 3,
+    "tf": 3,
+    "order": 1,
+    "sort": 1,
+    "match": 1
+   },
+   "items": 4,
    "uncovered": []
   }
  ]

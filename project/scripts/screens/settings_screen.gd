@@ -18,7 +18,7 @@ func setup(_params: Dictionary) -> void:
 	sv.add_child(_slider("Громкость музыки", Settings.music_volume, func(x): Settings.music_volume = x))
 	sv.add_child(_toggle("🔔 Звуковые эффекты", Settings.sfx_on, func(b): Settings.sfx_on = b))
 	sv.add_child(_slider("Громкость эффектов", Settings.sfx_volume, func(x): Settings.sfx_volume = x))
-	sv.add_child(_toggle("🗣️ Речь (английские слова, чтение заданий)", Settings.speech_on, func(b): Settings.speech_on = b))
+	sv.add_child(_toggle("🗣️ Озвучка английских слов", Settings.speech_on, func(b): Settings.speech_on = b))
 	sv.add_child(_slider("Громкость речи", Settings.speech_volume, func(x): Settings.speech_volume = x))
 	sv.add_child(_slider("🔊 Общая громкость", Settings.master_volume, func(x): Settings.master_volume = x))
 	var test = UIKit.button("▶ Проверить звук", Color("1098ad"), 22, Vector2(260, 62))
@@ -33,7 +33,7 @@ func setup(_params: Dictionary) -> void:
 	var uv: VBoxContainer = ui_sec.get_meta("body")
 	uv.add_child(_toggle("🐢 Меньше движения (без лишней анимации)", Settings.reduce_motion, func(b): Settings.reduce_motion = b))
 	uv.add_child(_toggle("🤖 Английский голос системы (если установлен) вместо встроенного", Settings.english_voice == "system", func(b): Settings.english_voice = "system" if b else "builtin"))
-	uv.add_child(UIKit.label("Озвучка заданий на русском использует системный синтезатор речи телефона (если он установлен).", 18, UIKit.C_MUTED))
+	uv.add_child(UIKit.label("В английских заданиях нажимай на слова или кнопку 🔊, чтобы услышать произношение.", 18, UIKit.C_MUTED))
 	v.add_child(ui_sec)
 
 	var dev_sec = _section("📱 Устройство")

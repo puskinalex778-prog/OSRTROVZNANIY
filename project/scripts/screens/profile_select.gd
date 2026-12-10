@@ -4,7 +4,7 @@ extends BaseScreen
 
 func setup(_params: Dictionary) -> void:
 	make_layout("sky", 32)
-	Audio.music("menu")
+	Audio.music("start")
 	root.add_child(UIKit.title("Кто сегодня играет?", 44))
 	var flow = UIKit.flow(24)
 	flow.alignment = FlowContainer.ALIGNMENT_CENTER

@@ -195,7 +195,7 @@ func _answer_passes(t: Dictionary) -> bool:
 	match str(t.get("type", "")):
 		"choice", "tf", "fill", "listen":
 			return AnswerChecker.check_choice(t, str(t["answer"])) and t.get("options", []).has(t["answer"])
-		"input":
+		"input", "bits":
 			return AnswerChecker.check_input(t, str(t["answer"]))
 		"multi":
 			return AnswerChecker.check_multi(t, t["answer"].duplicate())
@@ -216,6 +216,20 @@ func _answer_passes(t: Dictionary) -> bool:
 			return ShapeRecognizer.matches_target(str(t.get("shape", "")), str(t.get("answer", "")), t.get("accept_shapes", []))
 		"circle_pick":
 			return t.get("items", []).has(t.get("answer", ""))
+		"robot":
+			var rows: Array = t["rows"]
+			var pos := Vector2i(-1, -1)
+			for y in rows.size():
+				var x: int = rows[y].find("S")
+				if x >= 0:
+					pos = Vector2i(x, y)
+			for command in t["answer"]:
+				pos = AnswerChecker.robot_step(rows, pos, command)
+				if pos.x < 0:
+					return false
+			return rows[pos.y][pos.x] == "G"
+		"pixel":
+			return ", ".join(AnswerChecker.pixel_labels(AnswerChecker.pixel_cells(t["rows"]))) == t["answer"]
 		"interactive_tool":
 			return str(t.get("answer", "")).strip_edges() != ""
 	return false

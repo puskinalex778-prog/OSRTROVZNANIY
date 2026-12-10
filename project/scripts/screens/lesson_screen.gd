@@ -34,8 +34,8 @@ var _board: ChalkboardOverlay
 
 
 func setup(params: Dictionary) -> void:
-	set_meta("learning", true)
 	mode = str(params.get("mode", "lesson"))
+	set_meta("learning", mode != "preview")
 	topic_id = str(params.get("topic", ""))
 	started_at = Time.get_unix_time_from_system()
 	queue = _build_queue(params)
@@ -57,10 +57,6 @@ func setup(params: Dictionary) -> void:
 	bar.add_child(progress)
 	_board = ChalkboardOverlay.new()
 	bar.add_child(ChalkboardOverlay.make_toggle_button(_board))
-	var speak = UIKit.button("🔈", Color("1098ad"), 28, Vector2(72, 64))
-	speak.tooltip_text = "Прочитать задание вслух"
-	speak.pressed.connect(_read_aloud)
-	bar.add_child(speak)
 	root.add_child(bar)
 	var body = UIKit.hbox(14)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -101,6 +97,10 @@ func setup(params: Dictionary) -> void:
 func _build_queue(params: Dictionary) -> Array:
 	var out = []
 	match mode:
+		"preview":
+			var task = Content.task(str(params.get("task", "")))
+			if not task.is_empty():
+				out.append(task)
 		"daily":
 			var g = Profiles.current_grade()
 			for s in ["math", "rus", "eng"]:
@@ -201,6 +201,8 @@ func _show_task() -> void:
 						UIKit.toast(self, "Включите речь в настройках, чтобы слушать произношение.", UIKit.C_TEXT, 2.5))
 				prow.add_child(pb)
 			card_box.add_child(prow)
+	if t.has("table"):
+		_add_table(t["table"])
 	if t.has("pic"):
 		var pv = PicView.new(t["pic"])
 		pv.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -211,6 +213,23 @@ func _show_task() -> void:
 	mentor.set_state("idle")
 	UIKit.pop_in(pl)
 	_scroll.scroll_vertical = 0
+
+
+func _add_table(rows: Array) -> void:
+	var grid := GridContainer.new()
+	grid.columns = rows[0].size()
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	for y in rows.size():
+		for x in grid.columns:
+			var header := y == 0 or x == 0
+			var cell := UIKit.panel(Color("dbe4ff") if header else Color("edf2fa"), 8, 8)
+			var value := UIKit.label(str(rows[y][x]), 20, UIKit.C_TEXT, "bold" if header else "body", HORIZONTAL_ALIGNMENT_CENTER)
+			value.custom_minimum_size.x = 148.0
+			cell.add_child(value)
+			grid.add_child(cell)
+	card_box.add_child(grid)
 
 
 func _on_mentor_tap() -> void:
@@ -271,10 +290,8 @@ func _on_submitted(ok: bool, given: String) -> void:
 
 
 func _record(t: Dictionary, outcome: String, given: String) -> void:
-	var m = mode
-	if mode == "lesson" or mode == "story":
-		m = mode
-	Profiles.record_answer(t, outcome, given, tries, hint_used, m)
+	if mode != "preview":
+		Profiles.record_answer(t, outcome, given, tries, hint_used, mode)
 	results.append({"t": t["id"], "o": outcome})
 
 
@@ -331,6 +348,9 @@ func _next() -> void:
 func _finish() -> void:
 	var minutes = (Time.get_unix_time_from_system() - started_at) / 60.0
 	var res = {"stars": 0, "newly_done": false}
+	if mode == "preview":
+		_show_result(res)
+		return
 	if topic_id != "" and mode in ["lesson", "story"]:
 		res = Profiles.finish_lesson(topic_id, solved, first_ok, queue.size(), minutes, mode)
 		if first_ok == queue.size() and queue.size() >= 10:
@@ -345,10 +365,8 @@ func _finish() -> void:
 		Profiles.progress()["sessions"].append({"topic": mode, "ts": int(Time.get_unix_time_from_system()), "min": snappedf(minutes, 0.1),
 			"total": queue.size(), "solved": solved, "first": first_ok, "mode": mode})
 		Profiles.save_progress()
-	if mode == "story" and res.get("newly_done", false):
-		var gd = Profiles.grade_data()
-		gd["story_step"] = int(gd["story_step"]) + 1
-		Profiles.save_progress()
+	if mode == "story" and float(res.get("ratio", 0.0)) >= 0.6:
+		Profiles.complete_story_step(topic_id)
 	Achievements.check_all()
 	_show_result(res)
 
@@ -364,11 +382,11 @@ func _show_result(res: Dictionary) -> void:
 	if res.get("stars", 0) > 0 or topic_id == "":
 		ConfettiBurst.burst_on(self, get_viewport_rect().size * Vector2(0.55, 0.35), 95, 1.15)
 	var stars = int(res.get("stars", 0))
-	if topic_id != "":
+	if topic_id != "" and mode != "preview":
 		var srow = UIKit.label("★".repeat(stars) + "☆".repeat(3 - stars), 72, Color("fab005"), "bold", HORIZONTAL_ALIGNMENT_CENTER)
 		card_box.add_child(srow)
 		UIKit.pop_in(srow)
-	var head = "Тема пройдена!" if res.get("newly_done", false) else ("Хорошая работа!" if solved * 10 >= queue.size() * 6 else "Попробуем ещё раз?")
+	var head = "Просмотр задания завершён" if mode == "preview" else ("Тема пройдена!" if res.get("newly_done", false) else ("Хорошая работа!" if solved * 10 >= queue.size() * 6 else "Попробуем ещё раз?"))
 	if topic_id == "":
 		head = "🎁 Задачка дня выполнена!" if mode == "daily" else "Повторение завершено!"
 	card_box.add_child(UIKit.label(head, 40, UIKit.C_TEXT, "title", HORIZONTAL_ALIGNMENT_CENTER))
@@ -382,7 +400,7 @@ func _show_result(res: Dictionary) -> void:
 		elif r["o"] == "hint":
 			hinted += 1
 	card_box.add_child(UIKit.label("С первой попытки: %d из %d\nИсправлено после ошибки: %d   С подсказкой: %d" % [first_ok, queue.size(), corrected, hinted], 24, UIKit.C_TEXT, "body", HORIZONTAL_ALIGNMENT_CENTER))
-	if topic_id != "" and not res.get("newly_done", false) and not Profiles.is_done(topic_id):
+	if mode != "preview" and topic_id != "" and not res.get("newly_done", false) and not Profiles.is_done(topic_id):
 		card_box.add_child(UIKit.label("Чтобы пройти тему, нужно решить не меньше 6 заданий из 10.", 20, UIKit.C_MUTED, "body", HORIZONTAL_ALIGNMENT_CENTER))
 	var row = UIKit.hbox(14)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -390,12 +408,15 @@ func _show_result(res: Dictionary) -> void:
 		var nb = UIKit.button("📖 Дальше по сюжету", Color("f08c00"), 24, Vector2(300, 76))
 		nb.pressed.connect(func(): Router.go("story", {}, true))
 		row.add_child(nb)
-	if topic_id != "":
+	if topic_id != "" and mode != "preview":
 		var again = UIKit.button("↺ Ещё раз", Color("5c7cfa"), 24, Vector2(220, 76))
 		again.pressed.connect(func(): Router.go("lesson", {"topic": topic_id, "mode": mode}, true))
 		row.add_child(again)
-	var back = UIKit.button("🗺️ На карту", UIKit.C_OK, 24, Vector2(220, 76))
-	back.pressed.connect(func(): Router.reset_to("map"))
+	var back = UIKit.button("К списку заданий" if mode == "preview" else "🗺️ На карту", UIKit.C_OK, 24, Vector2(220, 76))
+	if mode == "preview":
+		back.pressed.connect(Router.back)
+	else:
+		back.pressed.connect(func(): Router.reset_to("map"))
 	row.add_child(back)
 	card_box.add_child(row)
 	queue_redraw()
@@ -408,15 +429,6 @@ func _show_empty() -> void:
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(func(): Router.reset_to("map"))
 	card_box.add_child(b)
-
-
-func _read_aloud() -> void:
-	if queue.is_empty() or idx >= queue.size():
-		return
-	var t: Dictionary = queue[idx]
-	var txt = str(t.get("text", "")) + " " + str(t.get("prompt", ""))
-	if not Audio.speak_ru(txt):
-		UIKit.toast(self, "Чтение вслух недоступно: в системе нет русского голоса или речь выключена.", UIKit.C_TEXT, 3.0)
 
 
 func on_back() -> bool:

@@ -280,7 +280,7 @@ func _overview(page: VBoxContainer) -> void:
 
 func _topics(page: VBoxContainer) -> void:
 	_h(page, "Темы и результаты")
-	page.add_child(UIKit.label("«Открыть» — дать доступ к теме не по порядку. «Повторить» — назначить ребёнку задания темы.", 16, UIKit.C_MUTED))
+	page.add_child(UIKit.label("«Открыть» — дать доступ к теме не по порядку. «Повторить» — назначить задания. «Задания» — открыть любое упражнение для просмотра.", 16, UIKit.C_MUTED))
 	for s in Content.SUBJECTS:
 		page.add_child(UIKit.label(Content.SUBJECT_TITLES[s], 24, UIKit.SUBJECT_COLORS[s], "bold"))
 		_row(page, [["Тема", 5], ["Статус", 2], ["Точн.", 1.2], ["Ответов", 1.2], ["Подсказок", 1.3], ["Занятий", 1.2], ["", 2.5]], true, Color("f1f3f5"))
@@ -311,6 +311,9 @@ func _topics(page: VBoxContainer) -> void:
 			var rb = UIKit.button("Повторить", Color("1098ad"), 15, Vector2(0, 44))
 			rb.pressed.connect(func(): _assign_topic(tid))
 			act.add_child(rb)
+			var preview = UIKit.button("Задания", UIKit.C_PRIMARY, 15, Vector2(0, 44))
+			preview.pressed.connect(func(): Router.go("parent_tasks", {"topic": tid}))
+			act.add_child(preview)
 			h.add_child(act)
 			p.add_child(h)
 			page.add_child(p)

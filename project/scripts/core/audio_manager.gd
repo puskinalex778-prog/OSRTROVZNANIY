@@ -4,6 +4,7 @@ extends Node
 ## (встроенные файлы или системный синтезатор речи) и чтение заданий вслух (системный TTS).
 
 const MUSIC := {
+	"start": "res://assets/audio/music/sector_7_anomaly.mp3",
 	"menu": "res://assets/audio/music/menu.ogg",
 	"map": "res://assets/audio/music/map.ogg",
 	"lesson": "res://assets/audio/music/lesson.ogg",
@@ -109,6 +110,11 @@ func _build_modern_sfx() -> void:
 		[1318.5, 0.20, 0.38, "sine", 0.32],
 	])
 
+	_sfx_cache["snake_crawl"] = _synth_tones([[172.0, 0.0, 0.17, "tri", 0.2], [148.0, 0.22, 0.18, "tri", 0.18], [162.0, 0.43, 0.2, "tri", 0.2]])
+	_sfx_cache["purple_blast"] = _synth_tones([[92.0, 0.12, 0.65, "tri", 0.44], [330.0, 0.0, 0.31, "sine", 0.22], [466.0, 0.10, 0.35, "tri", 0.30], [699.0, 0.24, 0.45, "sine", 0.22], [932.0, 0.42, 0.38, "sine", 0.16]])
+	_sfx_cache["snake_laugh"] = _synth_tones([[275.0, 0.0, 0.17, "tri", 0.3], [245.0, 0.21, 0.17, "tri", 0.28], [208.0, 0.425, 0.27, "tri", 0.25]])
+	_sfx_cache["build"] = _synth_tones([[152.0, 0.0, 0.12, "tri", 0.30], [176.0, 0.13, 0.12, "tri", 0.30], [523.0, 0.26, 0.33, "sine", 0.24], [784.0, 0.33, 0.30, "sine", 0.2]])
+
 
 func _synth_tones(notes: Array) -> AudioStreamWAV:
 	var total_sec := 0.05
@@ -204,7 +210,7 @@ func music(track: String) -> void:
 		_music_cache[path] = stream
 	if stream == null:
 		return
-	if stream is AudioStreamOggVorbis:
+	if stream is AudioStreamOggVorbis or stream is AudioStreamMP3:
 		stream.loop = true
 	if _music_fade and _music_fade.is_valid():
 		_music_fade.kill()
@@ -354,15 +360,9 @@ func speak_en(text: String) -> bool:
 	return false
 
 
-## Читает текст задания вслух (если в системе есть русский голос).
-func speak_ru(text: String) -> bool:
-	if not Settings.speech_on or _tts_voice_ru == "":
-		return false
-	_duck_hold = 1.4
-	_tts_speaking_until = Time.get_ticks_msec() / 1000.0 + clampf(1.2 + text.length() * 0.06, 1.2, 6.0)
-	DisplayServer.tts_stop()
-	DisplayServer.tts_speak(text.replace("___", "пропуск").replace("·", "умножить на"), _tts_voice_ru, int(Settings.speech_volume * 100), 1.0, 1.0)
-	return true
+## Русская озвучка отключена по просьбе пользователя; озвучиваются только английские слова.
+func speak_ru(_text: String) -> bool:
+	return false
 
 
 func stop_speech() -> void:

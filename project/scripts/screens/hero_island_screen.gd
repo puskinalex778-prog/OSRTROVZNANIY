@@ -12,8 +12,6 @@ const PETS := [
 
 const ITEMS := [
 	{"key": "tree", "name": "Дерево чудес", "cost": 3, "icon": "🌳"},
-	{"key": "flag", "name": "Собственный флаг", "cost": 4, "icon": "🚩"},
-	{"key": "house", "name": "Уютный домик", "cost": 5, "icon": "🏠"},
 	{"key": "lantern", "name": "Волшебный фонарик", "cost": 8, "icon": "🏮"},
 ]
 
@@ -28,6 +26,7 @@ var _pet_switch_in := 3.2
 var _pet_x := 0.42
 var _pet_dir := 1.0
 var _pet_rect := Rect2()
+var _house_rect := Rect2()
 var _pet_sheet_cache: Dictionary = {}
 
 
@@ -56,6 +55,8 @@ func setup(_params: Dictionary) -> void:
 	_scene_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scene_box.custom_minimum_size = Vector2(520, 380)
 	_scene_box.mouse_filter = Control.MOUSE_FILTER_STOP
+	_scene_box.clip_contents = true
+	_scene_box.tooltip_text = "Нажми на домик, чтобы раскрасить стену."
 	_scene_box.draw.connect(_draw_island_scene)
 	_scene_box.gui_input.connect(_on_scene_input)
 	left.add_child(_scene_box)
@@ -103,8 +104,11 @@ func _process(delta: float) -> void:
 
 func _on_scene_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		if _house_rect.has_point(ev.position):
+			Router.go("studio", {"tab": "house_wall"})
+			return
 		var hi: Dictionary = Profiles.progress().get("hero_island", {})
-		if str(hi.get("pet", "")) != "" and (_pet_rect.grow(24.0).has_point(ev.position) or ev.position.y > _scene_box.size.y * 0.45):
+		if str(hi.get("pet", "")) != "" and _pet_rect.grow(18.0).has_point(ev.position):
 			_pet_act = "happy"
 			_pet_act_t = 0.0
 			_pet_switch_in = 2.2
@@ -184,12 +188,10 @@ func _refresh() -> void:
 			_refresh())
 		_shop_box.add_child(b)
 
-	if bool(hi.get("house", false)):
-		var paint_wall = UIKit.button("🎨 Раскрасить стену дома", Color("20c997"), 19, Vector2(0, 58))
-		paint_wall.pressed.connect(func(): Router.go("studio", {"tab": "house_wall"}))
-		_shop_box.add_child(paint_wall)
-	if bool(hi.get("flag", false)) or Profiles.custom_texture("flag") != null:
-		var paint_flag = UIKit.button("🚩 Нарисовать свой флаг", Color("4c6ef5"), 19, Vector2(0, 58))
+	_shop_box.add_child(UIKit.label("Нажми на домик, чтобы раскрасить его стену.", 18, UIKit.C_MUTED))
+	if Profiles.custom_texture("flag") != null or bool(pr.get("free_flag_used", false)):
+		var paint_flag = UIKit.button("🚩 Перерисовать флаг · 6 ⭐", Color("4c6ef5"), 19, Vector2(0, 58))
+		paint_flag.disabled = not Profiles.can_draw("flag", false)
 		paint_flag.pressed.connect(func(): Router.go("studio", {"tab": "flag"}))
 		_shop_box.add_child(paint_flag)
 
@@ -230,7 +232,7 @@ func _draw_island_scene() -> void:
 		var wh = wide_tex.get_size().y * w_ratio
 		var wy = sz.y - wh
 		c.draw_texture_rect(wide_tex, Rect2(Vector2(0, wy), Vector2(sz.x, wh)), false)
-		ground_y = wy + wh * 0.72
+		ground_y = wy + wh * 0.71
 	else:
 		var isl_tex = ArtLib.tex("islands/hero_island")
 		var isl_w = minf(sz.x * 0.92, 460.0)
@@ -246,25 +248,25 @@ func _draw_island_scene() -> void:
 			c.draw_texture_rect(tree_tex, Rect2(Vector2(sz.x * 0.04, ground_y - ts * 0.88), Vector2(ts, ts)), false)
 
 	# Уютный домик справа на поляне + перспективный рисунок ребёнка на белой стене
-	if bool(hi.get("house", false)):
-		var house_tex = ArtLib.tex("world/hero_house")
-		if house_tex:
-			var hw = minf(sz.x * 0.46, 360.0)
-			var hh = hw * house_tex.get_size().y / maxf(1.0, house_tex.get_size().x)
-			var hrect = Rect2(Vector2(sz.x * 0.50, ground_y - hh * 0.86), Vector2(hw, hh))
-			c.draw_texture_rect(house_tex, hrect, false)
-			var wall_tex = Profiles.custom_texture("house_wall")
-			if wall_tex:
-				var hp = hrect.position
-				var hs = hrect.size
-				var pts = PackedVector2Array([
-					hp + Vector2(hs.x * 0.092, hs.y * 0.262),
-					hp + Vector2(hs.x * 0.470, hs.y * 0.180),
-					hp + Vector2(hs.x * 0.470, hs.y * 0.848),
-					hp + Vector2(hs.x * 0.092, hs.y * 0.732),
-				])
-				var uvs = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
-				c.draw_polygon(pts, PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]), uvs, wall_tex)
+	var house_tex = ArtLib.tex("world/hero_house")
+	if house_tex:
+		var hw = minf(sz.x * 0.46, 360.0)
+		var hh = hw * house_tex.get_size().y / maxf(1.0, house_tex.get_size().x)
+		var hrect = Rect2(Vector2(sz.x * 0.50, ground_y - hh * 0.86), Vector2(hw, hh))
+		_house_rect = hrect
+		c.draw_texture_rect(house_tex, hrect, false)
+		var wall_tex = Profiles.custom_texture("house_wall")
+		if wall_tex:
+			var hp = hrect.position
+			var hs = hrect.size
+			var pts = PackedVector2Array([
+				hp + Vector2(hs.x * 0.092, hs.y * 0.262),
+				hp + Vector2(hs.x * 0.470, hs.y * 0.180),
+				hp + Vector2(hs.x * 0.470, hs.y * 0.848),
+				hp + Vector2(hs.x * 0.092, hs.y * 0.732),
+			])
+			var uvs = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+			c.draw_polygon(pts, PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]), uvs, wall_tex)
 
 	# Волшебный фонарик у дорожки
 	if bool(hi.get("lantern", false)):
@@ -295,7 +297,7 @@ func _draw_island_scene() -> void:
 	if cur_pet != "":
 		var ps = minf(sz.x * 0.21, 154.0)
 		var jump_y = -sin(_pet_hop * PI) * 28.0 if _pet_hop > 0.0 else 0.0
-		var pos = Vector2(sz.x * _pet_x, ground_y + 12.0 + jump_y)
+		var pos = Vector2(sz.x * _pet_x, ground_y - 2.0 + jump_y)
 		_pet_rect = Rect2(pos - Vector2(ps * 0.5, ps * 0.92), Vector2(ps, ps))
 		var sheet = _pet_anim_tex(cur_pet, _pet_act)
 		if sheet:

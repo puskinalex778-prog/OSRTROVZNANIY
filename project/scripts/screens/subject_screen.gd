@@ -11,6 +11,8 @@ func setup(params: Dictionary) -> void:
 	make_layout("island_" + subject, 24, 0.15)
 	var grade = Profiles.current_grade()
 	root.add_child(UIKit.top_bar("%s %s" % [UIKit.SUBJECT_ICONS[subject], Content.SUBJECT_TITLES[subject]], Router.back))
+	if subject == "info":
+		root.add_child(UIKit.label("Остров пикселей", 29, Color.WHITE, "title"))
 	var mentor_row = UIKit.hbox(12)
 	var mentor = CharacterView.new(Story.CHARACTERS[subject]["kind"], Vector2(130, 150))
 	mentor.set_state("wave", 1.5)
@@ -28,7 +30,7 @@ func setup(params: Dictionary) -> void:
 		var sec = UIKit.label(c["title"], 26, Color.WHITE, "title")
 		list.add_child(sec)
 		var grid = GridContainer.new()
-		grid.columns = 2
+		grid.columns = 1 if subject == "info" else 2
 		grid.add_theme_constant_override("h_separation", 12)
 		grid.add_theme_constant_override("v_separation", 12)
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -37,7 +39,9 @@ func setup(params: Dictionary) -> void:
 				continue
 			grid.add_child(_topic_card(t))
 		list.add_child(grid)
-	root.add_child(UIKit.scroll(list))
+	var scroll = UIKit.scroll(list)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(scroll)
 
 
 func _topic_card(t: Dictionary) -> Control:

@@ -11,3 +11,5 @@ trap 'rm -rf "$TEST_DATA"' EXIT
 XDG_DATA_HOME="$TEST_DATA/unit" "$GODOT_BIN" --headless --path project res://tests/unit_tests.tscn
 XDG_DATA_HOME="$TEST_DATA/v9" "$GODOT_BIN" --headless --path project res://tests/regression_v9.tscn
 XDG_DATA_HOME="$TEST_DATA/v10" "$GODOT_BIN" --headless --path project res://tests/regression_v10.tscn
+XDG_DATA_HOME="$TEST_DATA/v11" "$GODOT_BIN" --headless --path project res://tests/regression_v11.tscn
+XDG_DATA_HOME="$TEST_DATA/pixels" "$GODOT_BIN" --headless --path project res://tests/regression_pixels.tscn

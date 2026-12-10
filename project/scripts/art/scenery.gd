@@ -63,7 +63,7 @@ func _draw() -> void:
 	if bool(world_unlocks.get("rainbow", false)):
 		_draw_rainbow(W, H)
 	if custom_sun != null and mode in ["sky", "map"]:
-		_draw_custom_sun(Vector2(W * 0.92, H * 0.14))
+		_draw_custom_sun(Vector2(W * 0.47, H * 0.14))
 	if mode in ["sky", "map"] and not islands.is_empty():
 		_draw_seagull(W, H)
 	if bool(world_unlocks.get("balloon", false)):
@@ -116,22 +116,21 @@ func _draw_ladder(W: float, H: float) -> void:
 	var tex = ArtLib.tex("world/ladder")
 	if tex == null:
 		return
-	var first = islands[0]
-	var p = Vector2(first["pos"].x * W - 62.0, first["pos"].y * H + sin(_t * 1.35) * 9.0 + 48.0)
-	var lw := 46.0
-	var lh = lw * tex.get_size().y / maxf(1.0, tex.get_size().x)
-	draw_texture_rect(tex, Rect2(p, Vector2(lw, lh)), false)
+	var first: Dictionary = islands[0]
+	var pos: Vector2 = first["pos"]
+	var top_y: float = pos.y * H + sin(_t * 1.35) * 9.0 + 40.0
+	var bottom_y: float = maxf(top_y + 130.0, H * 0.78)
+	var x: float = pos.x * W - 14.0
+	var lw: float = 44.0
+	var seg_h: float = lw * tex.get_size().y / maxf(1.0, tex.get_size().x)
+	var step_y: float = maxf(24.0, seg_h * 0.82)
+	var y: float = top_y
+	while y < bottom_y - step_y * 0.25:
+		draw_texture_rect(tex, Rect2(Vector2(x, y), Vector2(lw, seg_h)), false)
+		y += step_y
 
 
 func _draw_custom_sun(sun: Vector2) -> void:
-	var rot = _t * 0.18
-	var pulse = 0.88 + 0.12 * sin(_t * 2.2)
-	for i in 12:
-		var a = rot + TAU * i / 12.0
-		var a2 = a + 0.15
-		draw_colored_polygon(PackedVector2Array([sun, sun + Vector2(cos(a), sin(a)) * 112.0 * pulse, sun + Vector2(cos(a2), sin(a2)) * 112.0 * pulse]), Color(1.0, 0.93, 0.50, 0.22))
-	for i in 3:
-		draw_circle(sun, (74.0 - i * 14.0) * pulse, Color(1.0, 0.90, 0.42, 0.10 + i * 0.06))
 	var sz = Vector2(116, 116) * (0.97 + 0.03 * sin(_t * 1.8))
 	draw_texture_rect(custom_sun, Rect2(sun - sz * 0.5, sz), false)
 
@@ -167,8 +166,6 @@ func _draw_bridges(W: float, H: float) -> void:
 					var glow = 0.65 + 0.35 * sin(_t * 3.0 + float(s))
 					draw_circle(q0 + Vector2(0, -14), 10.0, Color(1.0, 0.90, 0.40, 0.35 * glow))
 					draw_circle(q0 + Vector2(0, -14), 4.5, Color("ffe066"))
-			elif s % 2 == 0:
-				draw_line(q0, q1, Color(1.0, 1.0, 1.0, 0.38), 3.0, true)
 
 
 func _draw_rainbow(W: float, H: float) -> void:

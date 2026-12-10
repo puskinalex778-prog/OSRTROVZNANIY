@@ -3,8 +3,8 @@ extends Node
 ## Банк загружается строго для выбранного класса; каждое задание дополнительно
 ## проверяется на соответствие классу/предмету/теме, чтобы исключить смешивание.
 
-const SUBJECTS := ["math", "rus", "world", "eng", "read"]
-const SUBJECT_TITLES := {"math": "Математика", "rus": "Русский язык", "world": "Окружающий мир", "eng": "Английский язык", "read": "Литературное чтение"}
+const SUBJECTS := ["math", "rus", "world", "eng", "read", "info"]
+const SUBJECT_TITLES := {"math": "Математика", "rus": "Русский язык", "world": "Окружающий мир", "eng": "Английский язык", "read": "Литературное чтение", "info": "Информатика"}
 
 var registry = {}
 var _banks = {}          # "g2_math" -> {topic_id: [tasks]}
@@ -127,7 +127,7 @@ func source_of(grade: int, subject: String) -> String:
 func story_route(grade: int) -> Array:
 	var lists = []
 	var longest = 0
-	for s in SUBJECTS:
+	for s in SUBJECTS.slice(0, -1):
 		var l = topics(grade, s)
 		lists.append(l)
 		longest = maxi(longest, l.size())
@@ -136,4 +136,6 @@ func story_route(grade: int) -> Array:
 		for l in lists:
 			if i < l.size():
 				route.append(l[i]["id"])
+	for t in topics(grade, "info"):
+		route.append(t["id"])
 	return route

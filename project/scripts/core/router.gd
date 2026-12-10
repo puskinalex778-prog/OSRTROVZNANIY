@@ -18,6 +18,8 @@ const SCREENS := {
 	"hero_island": "res://scripts/screens/hero_island_screen.gd",
 	"stickers": "res://scripts/screens/stickers_screen.gd",
 	"info_island": "res://scripts/screens/info_island_screen.gd",
+	"voyage": "res://scripts/screens/voyage_screen.gd",
+	"parent_tasks": "res://scripts/screens/parent_tasks_screen.gd",
 }
 
 var host: Control

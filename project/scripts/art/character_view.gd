@@ -25,6 +25,9 @@ const ANIMALS := {
 
 @export var kind := "lumik"
 @export var show_flag := false
+var still_preview := false
+var _preview_wave := false
+var _preview_elapsed := 0.0
 var state = "idle"
 var talking = false
 var facing = 1.0
@@ -106,7 +109,7 @@ func _draw_anim_sheet(root: Vector2, t: float, a: float) -> bool:
 	var cols = maxi(1, int(info.get("cols", 1)))
 	var rows = maxi(1, int(info.get("rows", 1)))
 	var frames = maxi(1, int(info.get("frames", cols * rows)))
-	var is_loop = bool(info.get("loop", false)) or act == "walk" or talking or state == "wave"
+	var is_loop = not _preview_wave and (bool(info.get("loop", false)) or act == "walk" or talking or state == "wave")
 	var fps := 8.0
 	var frame_idx := 0
 	if not Settings.reduce_motion:
@@ -152,7 +155,7 @@ func _ready() -> void:
 
 func _on_input(ev: InputEvent) -> void:
 	if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventScreenTouch and ev.pressed):
-		if state == "idle":
+		if state == "idle" and not still_preview:
 			set_state("wave", 1.4)
 		tapped.emit()
 
@@ -172,7 +175,27 @@ func set_state(s: String, duration: float = 0.0) -> void:
 				set_state("idle"))
 
 
+func preview_wave_once() -> void:
+	if Settings.reduce_motion:
+		return
+	_preview_wave = true
+	_preview_elapsed = 0.0
+	set_state("wave")
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
+	if still_preview:
+		if _preview_wave:
+			_preview_elapsed += delta
+			_state_t = _preview_elapsed
+			var hello: Dictionary = _get_anim_meta().get(kind, {}).get("hello", {})
+			var duration := float(hello.get("frames", 8)) / 8.0
+			if _preview_elapsed >= duration:
+				_preview_wave = false
+				set_state("idle")
+			queue_redraw()
+		return
 	if not is_visible_in_tree():
 		return
 	delta = minf(delta, 0.05)
@@ -214,8 +237,8 @@ func _base_xf_origin() -> Vector2:
 func _draw() -> void:
 	var s = _sc()
 	var base = _base_xf_origin()
-	var a = _amp()
-	var t = _t
+	var a = 0.0 if still_preview and not _preview_wave else _amp()
+	var t = _preview_elapsed if still_preview and _preview_wave else _t
 	var bob = sin(t * 1.8) * (7.0 if kind in ["lumik", "robot", "cloud"] else 2.2) * a
 	var jump = 0.0
 	var shake_x = 0.0

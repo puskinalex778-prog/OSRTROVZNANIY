@@ -17,7 +17,7 @@ MIN_TASKS = 10
 PIC_KINDS = {"groups", "array", "tens", "ruler", "clock", "polyline", "polygon", "rect", "angle", "bars", "coins", "column",
              "symmetry", "circle", "fraction", "grid", "tri", "motion", "blocks", "scale", "emoji", "big", "letters", "compass",
              "therm", "paletka", "segment"}
-SUBJ = {"math": "Математика", "rus": "Русский язык", "world": "Окружающий мир", "eng": "Английский язык", "read": "Литературное чтение"}
+SUBJ = {"math": "Математика", "rus": "Русский язык", "world": "Окружающий мир", "eng": "Английский язык", "read": "Литературное чтение", "info": "Информатика"}
 
 
 def exact(s):
@@ -126,6 +126,36 @@ def check_task(t, errs, warns):
             E("мало вариантов в circle_pick")
         if t.get("answer") not in items:
             E("ответ circle_pick не среди вариантов")
+    elif ty == "bits":
+        if not isinstance(t.get("answer"), int) or not 0 <= t["answer"] <= 15:
+            E("ожидается двоичное число от 0 до 15")
+    elif ty in ("robot", "pixel"):
+        rows = t.get("rows", [])
+        charset = "01" if ty == "pixel" else "SG.#"
+        if not rows or len(rows) > 6 or any(len(row) != len(rows[0]) or not set(row) <= set(charset) for row in rows) or not 1 <= len(rows[0]) <= 8:
+            E("некорректная сетка")
+        elif ty == "pixel":
+            coords = ", ".join(f"{'АБВГДЕ'[y]}{x+1}" for y, row in enumerate(rows) for x, c in enumerate(row) if c == "1")
+            if not coords or t.get("answer") != coords:
+                E("координаты не совпадают с рисунком")
+        else:
+            grid = "".join(rows)
+            path = t.get("answer", [])
+            steps = {"↑": (0, -1), "↓": (0, 1), "←": (-1, 0), "→": (1, 0)}
+            if grid.count("S") != 1 or grid.count("G") != 1 or not 0 < len(path) <= t.get("limit", 12) or not set(path) <= steps.keys():
+                E("некорректная программа робота")
+            else:
+                width = len(rows[0])
+                y, x = divmod(grid.index("S"), width)
+                for command in path:
+                    dx, dy = steps[command]
+                    x, y = x + dx, y + dy
+                    if not (0 <= y < len(rows) and 0 <= x < width) or rows[y][x] == "#":
+                        E("эталонный маршрут ведёт в препятствие")
+                        break
+                else:
+                    if rows[y][x] != "G":
+                        E("эталонный маршрут не доходит до звезды")
     elif ty == "interactive_tool":
         if t.get("tool") not in ("clock", "scale", "ruler"):
             E("неизвестный прибор interactive_tool")

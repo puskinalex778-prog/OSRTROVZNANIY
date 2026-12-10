@@ -10,6 +10,8 @@ const PROGRESS_FORMAT := "ostrova-progress"
 const INDEX_VERSION := 1
 const PROGRESS_VERSION := 2
 const MAX_ANSWERS := 6000
+const FLAG_PRICE := 6
+const BRIDGE_COUNT := 6
 const AVATARS := ["kid_a", "kid_c", "kid_d", "kid_f"]
 
 var _index = {"profiles": [], "current": ""}
@@ -400,23 +402,51 @@ func custom_art_path(kind: String, id: String = "") -> String:
 	return "user://custom_%s_%s.png" % [id, kind]
 
 
-func save_custom_art(kind: String, img: Image, id: String = "") -> bool:
+func can_draw(kind: String, story_flag: bool) -> bool:
+	var pr = progress()
+	match kind:
+		"sun":
+			return bool(pr.get("intro_cutscene_done", false)) and not has_sun_returned()
+		"flag":
+			var first := custom_texture("flag") == null and not bool(pr.get("free_flag_used", false))
+			var ready := expedition_stage() >= 3 if pr.has("expedition") else int(grade_data()["story_step"]) > 0
+			return (first and ready) if story_flag else (not first and int(pr.get("stars", 0)) >= FLAG_PRICE)
+		"house_wall":
+			return true
+	return false
+
+
+func commit_drawing(kind: String, img: Image, story_flag: bool) -> bool:
+	if not can_draw(kind, story_flag):
+		return false
+	return save_custom_art(kind, img, current_id(), FLAG_PRICE if kind == "flag" and not story_flag else 0, story_flag)
+
+
+func save_custom_art(kind: String, img: Image, id: String = "", charge: int = 0, story_flag: bool = false) -> bool:
 	if id == "":
 		id = current_id()
 	if id == "" or img == null:
+		return false
+	var pr = progress(id)
+	if int(pr.get("stars", 0)) < charge:
 		return false
 	var path = custom_art_path(kind, id)
 	var buf = img.save_png_to_buffer()
 	if buf.is_empty():
 		return false
-	var f = FileAccess.open(path, FileAccess.WRITE)
+	var f = FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_buffer(buf)
 	f.flush()
+	var error := f.get_error()
 	f.close()
+	if error != OK or DirAccess.rename_absolute(path + ".tmp", path) != OK:
+		return false
 	_custom_tex_cache[id + ":" + kind] = ImageTexture.create_from_image(img)
-	var pr = progress(id)
+	pr["stars"] = int(pr.get("stars", 0)) - charge
+	if kind == "flag" and story_flag:
+		pr["free_flag_used"] = true
 	if typeof(pr.get("world_art")) != TYPE_DICTIONARY:
 		pr["world_art"] = {}
 	pr["world_art"][kind] = true
@@ -495,6 +525,92 @@ func custom_texture(kind: String, id: String = "") -> Texture2D:
 	return tex
 
 
+func start_expedition() -> void:
+	var pr := progress()
+	if not pr.has("expedition"):
+		var previous_step := int(grade_data()["story_step"])
+		var legacy_route := false
+		for grade in pr["grades"]:
+			legacy_route = legacy_route or int(pr["grades"][grade].get("story_step", 0)) > 0
+		var old_world := world_state()
+		var built := 0
+		if previous_step > 0:
+			for bridge in old_world["bridges"]:
+				if float(bridge) >= 1.0:
+					built += 1
+		var anchors := maxi(built, mini(previous_step, BRIDGE_COUNT))
+		var rope := anchors - built
+		var stage := 3 if legacy_route and bool(old_world["unlocks"]["ladder"]) else 0
+		pr["expedition"] = {"stage": stage, "bridges": built, "anchors": anchors, "rope": rope, "legacy_route": legacy_route}
+		if stage == 3 and planks_count() < rope:
+			add_planks(rope - planks_count())
+	pr["intro_cutscene_done"] = true
+	save_progress()
+
+
+func expedition_stage() -> int:
+	return int(progress().get("expedition", {}).get("stage", 0))
+
+
+func story_route() -> Array:
+	var route := Content.story_route(current_grade())
+	if not progress().has("expedition") or bool(progress()["expedition"].get("legacy_route", false)):
+		return route
+	for subject in ["world", "rus", "info", "eng", "read", "math"]:
+		var topics := Content.topics(current_grade(), subject)
+		if not topics.is_empty():
+			var first: String = topics[0]["id"]
+			route.erase(first)
+			route.push_front(first)
+	return route
+
+
+func advance_expedition(stage: int) -> bool:
+	var trip: Dictionary = progress().get("expedition", {})
+	if trip.is_empty() or int(trip["stage"]) != stage or stage not in [0, 1, 2]:
+		return false
+	if stage == 0:
+		add_planks(2)
+	elif stage == 1:
+		trip["rope"] = int(trip["rope"]) + 1
+	else:
+		if planks_count() < 2 or int(trip["rope"]) < 1:
+			return false
+		add_planks(-2)
+		trip["rope"] = int(trip["rope"]) - 1
+	trip["stage"] = stage + 1
+	save_progress()
+	return true
+
+
+func build_story_bridge() -> bool:
+	var trip: Dictionary = progress().get("expedition", {})
+	if trip.is_empty() or int(trip["stage"]) < 3:
+		return false
+	var built := int(trip["bridges"])
+	if built >= BRIDGE_COUNT or built >= int(trip["anchors"]) or planks_count() < 1 or int(trip["rope"]) < 1:
+		return false
+	trip["bridges"] = built + 1
+	add_planks(-1)
+	trip["rope"] = int(trip["rope"]) - 1
+	save_progress()
+	return true
+
+
+func complete_story_step(topic_id: String) -> void:
+	var gd := grade_data()
+	var route := story_route()
+	var step := int(gd["story_step"])
+	if step >= route.size() or route[step] != topic_id:
+		return
+	gd["story_step"] = step + 1
+	var trip: Dictionary = progress().get("expedition", {})
+	if not trip.is_empty() and int(trip["anchors"]) == step and step < BRIDGE_COUNT:
+		trip["anchors"] = step + 1
+		trip["rope"] = int(trip["rope"]) + 1
+	save_progress()
+
+
 func world_state(id: String = "") -> Dictionary:
 	var pr = progress(id)
 	var stars = int(pr.get("stars", 0))
@@ -518,12 +634,18 @@ func world_state(id: String = "") -> Dictionary:
 	}
 	var goals = [
 		[1, "🪜 Лестница на первый остров"],
-		[3, "⛵ Кораблик и 1-й мостик"],
-		[8, "🌈 Радуга и 2-й мостик"],
-		[15, "🎈 Воздушный шар и 3-й мостик"],
-		[25, "🗼 Волшебный маяк и 4-й мостик"],
+		[3, "⛵ Кораблик"],
+		[8, "🌈 Радуга"],
+		[15, "🎈 Воздушный шар"],
+		[25, "🗼 Волшебный маяк"],
 		[40, "👑 Золотое сияние Архипелага"],
 	]
+	var expedition: Dictionary = pr.get("expedition", {})
+	if not expedition.is_empty():
+		var built := int(expedition["bridges"])
+		for i in BRIDGE_COUNT:
+			bridges[i] = 1.0 if i < built else 0.0
+		unlocks["ladder"] = int(expedition["stage"]) >= 3
 	var next_goal = {}
 	for g in goals:
 		if stars < int(g[0]):

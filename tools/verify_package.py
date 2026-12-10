@@ -86,7 +86,7 @@ def main():
         check(fixed == ['14','15','16','17'], 'Counting task must produce consecutive sequence')
         check(t.get('highlight_context') == [2,3], 'Counting task highlights 16 and 17')
         check(t.get('accept_wrong') == [2,3], 'Counting task accepts selecting 16 or 18')
-    check(task_count == 5852, f'Content task count unexpectedly changed: {task_count}')
+    check(task_count == 6033, f'Content task count unexpectedly changed: {task_count}')
     drag = (PROJECT/'scripts/ui/drag_helper.gd').read_text()
     check('_ghost = Control.new()' in drag and '_drag_card.duplicate(0)' in drag, 'Ghost must duplicate original appearance')
     check('_ghost.scale = Vector2.ONE' in drag and '_ghost.rotation =' not in drag, 'Ghost must not resize/rotate')

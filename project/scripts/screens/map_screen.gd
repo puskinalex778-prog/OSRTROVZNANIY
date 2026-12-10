@@ -15,12 +15,12 @@ const ISLAND_ORDER := ["math", "read", "eng", "info", "rus", "world", "mult"]
 
 var avatar: CharacterView
 var lumik: CharacterView
-var _walking = false
 var _layer: Control
 var _chest_btn: TextureButton
 var _chest_opening := false
 var _stars_lbl: Label
 var _planks_lbl: Label
+var _hud: MarginContainer
 
 
 func setup(params: Dictionary) -> void:
@@ -44,8 +44,6 @@ func setup(params: Dictionary) -> void:
 		elif s == "mult":
 			var ms = MultTrainer.mastery_rank(grade)
 			bg.islands.append({"pos": ISLAND_POS[s], "color": UIKit.C_PURPLE.lightened(0.35), "lit": clampf(float(ms["mastered"]) / 36.0, 0.2, 1.0), "scale": 0.72, "subj": "mult"})
-		else:
-			bg.islands.append({"pos": ISLAND_POS[s], "color": Color("15aabf").lightened(0.35), "lit": 0.5, "scale": 0.72, "subj": "info"})
 	Audio.music("map")
 	_layer = Control.new()
 	UIKit.full_rect(_layer)
@@ -54,12 +52,12 @@ func setup(params: Dictionary) -> void:
 	await get_tree().process_frame
 	_build_islands()
 	_build_hud()
-	if params.get("intro", false):
-		params["intro"] = false
-		if not bool(Profiles.progress().get("intro_cutscene_done", false)):
-			get_tree().create_timer(0.35).timeout.connect(_open_prologue)
-		elif Profiles.grade_data()["story_step"] == 0:
-			get_tree().create_timer(0.6).timeout.connect(_open_story)
+	if params.get("hold_intro", false):
+		return
+	if not bool(Profiles.progress().get("intro_cutscene_done", false)):
+		get_tree().create_timer(0.35).timeout.connect(_open_prologue)
+	elif not Profiles.has_sun_returned():
+		get_tree().create_timer(0.25).timeout.connect(_sun_pending)
 
 
 func _open_prologue() -> void:
@@ -67,9 +65,9 @@ func _open_prologue() -> void:
 		Router.go("story", {"prologue": true})
 
 
-func _open_story() -> void:
-	if is_instance_valid(self) and is_inside_tree() and Router.current_screen() == self:
-		Router.go("story")
+func _sun_pending() -> void:
+	if Router.current_screen() == self:
+		Router.go("studio", {"tab": "sun"})
 
 
 func _vp() -> Vector2:
@@ -77,67 +75,67 @@ func _vp() -> Vector2:
 
 
 func _build_islands() -> void:
-	var sz = _vp()
-	var grade = Profiles.current_grade()
-	for s in Content.SUBJECTS:
-		var p: Vector2 = (ISLAND_POS[s] + Vector2(0, 0.085)) * sz
-		var b = UIKit.button("%s\n%s" % [UIKit.SUBJECT_ICONS[s], UIKit.SUBJECT_ISLANDS[s]], UIKit.SUBJECT_COLORS[s], 18, Vector2(174, 68))
-		b.position = p - Vector2(87, 34)
-		var lst = Content.topics(grade, s)
-		var done = 0
-		for t in lst:
-			if Profiles.is_done(t["id"]):
-				done += 1
-		b.tooltip_text = "%s: %d из %d тем" % [Content.SUBJECT_TITLES[s], done, lst.size()]
-		var subj: String = s
-		b.pressed.connect(func(): _walk_to(p + Vector2(0, 50), func(): Router.go("subject", {"subject": subj})))
+	var sz := _vp()
+	var grade := Profiles.current_grade()
+	var trip: Dictionary = Profiles.progress().get("expedition", {})
+	for i in ISLAND_ORDER.size():
+		var subject: String = ISLAND_ORDER[i]
+		var p: Vector2 = (ISLAND_POS[subject] + Vector2(0, 0.085)) * sz
+		var title: String = UIKit.SUBJECT_ISLANDS.get(subject, "Школа умножения")
+		var icon: String = UIKit.SUBJECT_ICONS.get(subject, "✖")
+		var color: Color = UIKit.SUBJECT_COLORS.get(subject, UIKit.C_PURPLE)
+		var accessible := (trip.is_empty() and bool(Profiles.progress().get("intro_cutscene_done", false))) or (int(trip.get("stage", 0)) >= 3 and i <= int(trip.get("bridges", 0)))
+		var b = UIKit.button("%s %s" % [icon if accessible else "🔒", title], color, 18, Vector2(186, 54))
+		b.position = p - Vector2(93, 27)
+		b.pressed.connect(_open_island.bind(subject, accessible))
 		_layer.add_child(b)
-		_add_island_badge(p, "⭐ %d/%d" % [done, lst.size()])
+		if not accessible:
+			_add_island_badge(p, "По сюжету")
+		elif subject == "mult":
+			_add_island_badge(p, "⚡ %d/36" % int(MultTrainer.mastery_rank(grade)["mastered"]))
+		else:
+			var topics := Content.topics(grade, subject)
+			var done := 0
+			for topic in topics:
+				if Profiles.is_done(topic["id"]):
+					done += 1
+			_add_island_badge(p, "⭐ %d/%d" % [done, topics.size()])
 
-	# Остров Школа Умножения
-	var mp: Vector2 = (ISLAND_POS["mult"] + Vector2(0, 0.085)) * sz
-	var mb = UIKit.button("✖️\nШкола умножения", UIKit.C_PURPLE, 18, Vector2(186, 68))
-	mb.position = mp - Vector2(93, 34)
-	mb.pressed.connect(func(): _walk_to(mp + Vector2(0, 50), func(): Router.go("mult")))
-	_layer.add_child(mb)
-	var rank = MultTrainer.mastery_rank(grade)
-	_add_island_badge(mp, "⚡ %d/36" % int(rank["mastered"]))
-
-	# Байт-остров (Информатика)
-	var ip: Vector2 = (ISLAND_POS["info"] + Vector2(0, 0.085)) * sz
-	var ib = UIKit.button("💻\nБайт-остров", Color("15aabf"), 18, Vector2(174, 68))
-	ib.position = ip - Vector2(87, 34)
-	ib.pressed.connect(func(): _walk_to(ip + Vector2(0, 50), func(): Router.go("info_island")))
-	_layer.add_child(ib)
-	_add_island_badge(ip, "🤖 Скоро")
-
-	# Интерактивный Сундук наград слева на полянке
 	_build_chest(sz)
-
 	var pr = Profiles.current()
-	avatar = CharacterView.new(str(pr.get("avatar", "kid_a")), Vector2(116, 146))
+	var shore := Vector2(sz.x * 0.86, sz.y * 0.817)
+	avatar = CharacterView.new(str(pr.get("avatar", "kid_a")), Vector2(92, 116))
+	avatar.size = avatar.custom_minimum_size
+	avatar.position = shore - Vector2(46, avatar.size.y * 0.96)
 	avatar.show_flag = true
-	avatar.position = Vector2(sz.x * 0.87 - 58, sz.y * 0.80 - 146)
 	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(avatar)
-	var cur_pet = str(Profiles.progress().get("hero_island", {}).get("pet", ""))
-	if cur_pet != "":
-		var pet_tex = ArtLib.tex("pets/" + cur_pet + "_pet")
-		if pet_tex:
-			var pet_tr = TextureRect.new()
-			pet_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			pet_tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			pet_tr.texture = pet_tex
-			pet_tr.custom_minimum_size = Vector2(68, 68)
-			pet_tr.size = Vector2(68, 68)
-			pet_tr.position = avatar.position + Vector2(-132, 74)
-			pet_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			add_child(pet_tr)
-	lumik = CharacterView.new("lumik", Vector2(78, 98))
-	lumik.position = avatar.position + Vector2(-70, 20)
+	lumik = CharacterView.new("lumik", Vector2(65, 82))
+	lumik.size = lumik.custom_minimum_size
+	lumik.position = shore - Vector2(104, lumik.size.y * 0.96)
 	lumik.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(lumik)
-	avatar.set_state("wave", 1.5)
+	var current_pet := str(Profiles.progress().get("hero_island", {}).get("pet", ""))
+	if not current_pet.is_empty():
+		var art := ArtLib.tex("pets/" + current_pet + "_pet")
+		if art:
+			var pet := TextureRect.new()
+			pet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pet.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pet.texture = art
+			pet.size = Vector2(60, 60)
+			pet.position = shore - Vector2(150, 55)
+			pet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(pet)
+
+
+func _open_island(subject: String, accessible: bool) -> void:
+	if not accessible:
+		UIKit.toast(self, "Продолжи сюжет, чтобы добраться до острова.", UIKit.C_PRIMARY)
+	elif subject == "mult":
+		Router.go("mult")
+	else:
+		Router.go("subject", {"subject": subject})
 
 
 func _add_island_badge(p: Vector2, txt: String) -> void:
@@ -145,7 +143,7 @@ func _add_island_badge(p: Vector2, txt: String) -> void:
 	badge_p.add_theme_stylebox_override("panel", UIKit.sb(Color(0.12, 0.14, 0.40, 0.56), 12, 1, Color(1, 1, 1, 0.24), 0, 6))
 	badge_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge_p.add_child(UIKit.nowrap(UIKit.label(txt, 15, Color.WHITE, "bold", HORIZONTAL_ALIGNMENT_CENTER)))
-	badge_p.position = p + Vector2(-46, 36)
+	badge_p.position = p + Vector2(-46, 29)
 	badge_p.custom_minimum_size = Vector2(92, 0)
 	_layer.add_child(badge_p)
 
@@ -198,27 +196,6 @@ func _on_chest_tap() -> void:
 	_chest_opening = false
 
 
-func _walk_to(target: Vector2, then: Callable) -> void:
-	if _walking:
-		return
-	_walking = true
-	var dest = target - Vector2(60, 150)
-	dest.y = clampf(dest.y, 80, _vp().y - 160)
-	avatar.facing = 1.0 if dest.x >= avatar.position.x else -1.0
-	avatar.set_state("walk")
-	lumik.set_state("walk")
-	Audio.sfx("step")
-	var dur = 0.2 if Settings.reduce_motion else clampf(avatar.position.distance_to(dest) / 500.0, 0.35, 1.1)
-	var tw = create_tween().set_parallel(true)
-	tw.tween_property(avatar, "position", dest, dur)
-	tw.tween_property(lumik, "position", dest + Vector2(-70 * avatar.facing, 20), dur * 1.1)
-	tw.chain().tween_callback(func():
-		_walking = false
-		avatar.set_state("idle")
-		lumik.set_state("idle")
-		then.call())
-
-
 func _build_hud() -> void:
 	var pr = Profiles.current()
 	var top = UIKit.hbox(8)
@@ -246,7 +223,10 @@ func _build_hud() -> void:
 	_planks_lbl = UIKit.nowrap(UIKit.label("%d" % Profiles.planks_count(), 20, Color.WHITE, "bold"))
 	ph.add_child(_planks_lbl)
 	planks_p.add_child(ph)
-	planks_p.tooltip_text = "Доски с верёвками для лестницы и мостиков"
+	var rope := int(Profiles.progress().get("expedition", {}).get("rope", 0))
+	planks_p.tooltip_text = "Доски для лестницы и мостов"
+	if rope > 0:
+		ph.add_child(UIKit.nowrap(UIKit.label("🪢 %d" % rope, 18, Color.WHITE, "bold")))
 	top.add_child(planks_p)
 	var stars = PanelContainer.new()
 	stars.add_theme_stylebox_override("panel", UIKit.sb(Color(0.12, 0.14, 0.40, 0.58), 16, 1, Color(1, 1, 1, 0.25), 6, 10))
@@ -265,18 +245,35 @@ func _build_hud() -> void:
 	var sp = UIKit.spacer(false)
 	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(sp)
-	var m = UIKit.margin(hud, 20, 14, 20, 16)
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UIKit.full_rect(m)
-	add_child(m)
+	_hud = UIKit.margin(hud, 20, 14, 20, 16)
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UIKit.full_rect(_hud)
+	add_child(_hud)
 	var bottom = UIKit.flow(10)
 	bottom.alignment = FlowContainer.ALIGNMENT_CENTER
 	bottom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var grade = Profiles.current_grade()
-	var route = Content.story_route(grade)
+	var route := Profiles.story_route()
 	var step = int(Profiles.grade_data()["story_step"])
-	var story = UIKit.button("📖 Сюжет: %s (%d/%d)" % [Story.CHAPTERS[grade]["title"], mini(step, route.size()), route.size()], UIKit.C_ORANGE, 18, Vector2(0, 56))
-	story.pressed.connect(func(): Router.go("story"))
+	var story_title := "📖 Сюжет · %d/%d" % [mini(step, route.size()), route.size()]
+	var trip: Dictionary = Profiles.progress().get("expedition", {})
+	if not bool(Profiles.progress().get("intro_cutscene_done", false)):
+		story_title = "▶ Начать историю"
+	elif not Profiles.has_sun_returned():
+		story_title = "☀ Вернуть солнышко"
+	elif not trip.is_empty() and int(trip["stage"]) < 3:
+		story_title = ["🪵 Найти доски", "🪢 Найти верёвку", "🪜 Собрать лестницу"][int(trip["stage"])]
+	elif not trip.is_empty() and int(trip["bridges"]) < int(trip["anchors"]):
+		story_title = "🌉 Собрать следующий мост"
+	elif Profiles.can_draw("flag", true):
+		story_title = "🚩 Нарисовать флаг"
+	var story = UIKit.button(story_title, UIKit.C_ORANGE, 19, Vector2(0, 56))
+	story.pressed.connect(func():
+		if not Profiles.progress().has("expedition"):
+			_open_prologue()
+		elif not Profiles.has_sun_returned():
+			_sun_pending()
+		else:
+			Router.go("story"))
 	bottom.add_child(story)
 	var hero_isl = UIKit.button("🏝️ Мой остров", Color("1098ad"), 18, Vector2(0, 56))
 	hero_isl.pressed.connect(func(): Router.go("hero_island"))
@@ -285,15 +282,6 @@ func _build_hud() -> void:
 		var dq = UIKit.button("🎁 Задачка дня (+3⭐)", Color("e64980"), 18, Vector2(0, 56))
 		dq.pressed.connect(func(): Router.go("lesson", {"mode": "daily"}))
 		bottom.add_child(dq)
-	var ws = Profiles.world_state()
-	var studio_txt = "🎨 Мой мир"
-	if not ws["has_sun_returned"]:
-		studio_txt = "☀️ Солнышко!"
-	elif not ws["has_flag"]:
-		studio_txt = "🚩 Флаг!"
-	var studio = UIKit.button(studio_txt, Color("20c997"), 18, Vector2(0, 56))
-	studio.pressed.connect(func(): Router.go("studio", {"tab": "sun" if not ws["has_sun_returned"] else ("flag" if not ws["has_flag"] else "world")}))
-	bottom.add_child(studio)
 	var n_err = Profiles.open_errors().size()
 	var assigned: Array = Profiles.progress().get("assigned", [])
 	if n_err > 0 or assigned.size() > 0:
@@ -301,13 +289,6 @@ func _build_hud() -> void:
 		rv.pressed.connect(func(): Router.go("lesson", {"mode": "assigned" if assigned.size() > 0 else "review"}))
 		bottom.add_child(rv)
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if not ws["next_goal"].is_empty():
-		var ng: Dictionary = ws["next_goal"]
-		var goal_p = PanelContainer.new()
-		goal_p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		goal_p.add_theme_stylebox_override("panel", UIKit.sb(Color(0.12, 0.14, 0.40, 0.62), 16, 1, Color(1, 1, 1, 0.25), 4, 10))
-		goal_p.add_child(UIKit.nowrap(UIKit.label("🌉 Следующая цель: %s (ещё %d ⭐)" % [str(ng["title"]), int(ng["need"])], 18, Color.WHITE, "bold")))
-		hud.add_child(goal_p)
 	hud.add_child(bottom)
 
 

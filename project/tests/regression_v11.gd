@@ -221,7 +221,7 @@ func check_v12_features(pid: String) -> void:
 
 	# 5. Новые аватары, пролог, готовое солнце, доски, сундук, стена дома, Байт-остров, меловая доска и спрайтшиты
 	check(Profiles.AVATARS.size() == 4 and not Profiles.AVATARS.has("kid_b") and not Profiles.AVATARS.has("kid_e"), "exactly 4 animated kid avatars")
-	check(Story.PROLOGUE_SCENES.size() == 4, "4 prologue cutscene slides")
+	check(Story.PROLOGUE_SCENES.size() == 6, "6 prologue scenes featuring Ametta")
 	var pid2 = Profiles.create_profile("Новичок", "girl", "kid_f", 2)
 	check(not Profiles.has_sun_returned(pid2), "new profile waits for sun return")
 	Profiles.use_default_sun(pid2)

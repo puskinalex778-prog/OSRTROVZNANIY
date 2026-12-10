@@ -19,7 +19,7 @@ func setup(params: Dictionary) -> void:
 	if adding:
 		_steps.erase("device")
 	make_layout("sky", 28)
-	Audio.music("menu")
+	Audio.music("start")
 	var h = UIKit.hbox(20)
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_lumik = CharacterView.new("lumik", Vector2(260, 320))
@@ -123,17 +123,15 @@ func _show() -> void:
 			grid.add_theme_constant_override("h_separation", 24)
 			grid.add_theme_constant_override("v_separation", 18)
 			grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			var order = ["kid_a", "kid_c", "kid_d", "kid_f"]
-			for av in order:
+			var previews := {}
+			var cards := {}
+			for av in Profiles.AVATARS:
 				var cell = UIKit.panel(Color("dbe4ff") if av == data["avatar"] else Color("f8f9fa"), 22, 8)
 				var ch = CharacterView.new(av, Vector2(150, 180))
-				var a: String = av
-				ch.tapped.connect(func():
-					data["avatar"] = a
-					Audio.sfx("pop")
-					_show())
-				if av == data["avatar"]:
-					ch.set_state("wave")
+				ch.still_preview = true
+				previews[av] = ch
+				cards[av] = cell
+				ch.tapped.connect(_choose_avatar.bind(av, previews, cards))
 				cell.add_child(ch)
 				grid.add_child(cell)
 			_panel.add_child(grid)
@@ -243,4 +241,20 @@ func _finish() -> void:
 	Profiles.create_profile(data["name"], data["gender"] if data["gender"] != "" else "boy", data["avatar"], data["grade"])
 	Profiles.select(Profiles.current_id())
 	Audio.sfx("levelup")
-	Router.reset_to("map", {"intro": not _skip_intro})
+	if _skip_intro:
+		Profiles.progress()["intro_cutscene_done"] = true
+		Profiles.use_default_sun()
+	Router.reset_to("map")
+
+
+func _choose_avatar(avatar_id: String, previews: Dictionary, cards: Dictionary) -> void:
+	data["avatar"] = avatar_id
+	for id in previews:
+		var ch: CharacterView = previews[id]
+		ch._preview_wave = false
+		ch.set_state("idle")
+		ch.queue_redraw()
+		var fill := Color("dbe4ff") if id == avatar_id else Color("f8f9fa")
+		cards[id].add_theme_stylebox_override("panel", UIKit.sb(fill, 22, 2, Color("aab8ec"), 5, 8))
+	previews[avatar_id].preview_wave_once()
+	Audio.sfx("pop")

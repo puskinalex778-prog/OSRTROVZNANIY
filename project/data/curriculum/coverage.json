@@ -5155,6 +5155,352 @@
 ]
 }
 ],
+"g2.info.devices": [
+{
+"item": "Части компьютера",
+"keywords": [
+"части",
+"компьюте"
+],
+"tasks": [
+"g2.info.devices-001",
+"g2.info.devices-002",
+"g2.info.devices-003",
+"g2.info.devices-005",
+"g2.info.devices-008"
+]
+},
+{
+"item": "Мышь и клавиатура",
+"keywords": [
+"мышь",
+"клавиату"
+],
+"tasks": [
+"g2.info.devices-001",
+"g2.info.devices-002",
+"g2.info.devices-003",
+"g2.info.devices-004",
+"g2.info.devices-005",
+"g2.info.devices-006",
+"g2.info.devices-007"
+]
+},
+{
+"item": "Где живут компьютеры",
+"keywords": [
+"живут",
+"компьюте"
+],
+"tasks": [
+"g2.info.devices-001",
+"g2.info.devices-002",
+"g2.info.devices-005",
+"g2.info.devices-008",
+"g2.info.devices-009",
+"g2.info.devices-010"
+]
+}
+],
+"g2.info.senses": [
+{
+"item": "Органы чувств",
+"keywords": [
+"орга",
+"чувс"
+],
+"tasks": [
+"g2.info.senses-001",
+"g2.info.senses-002",
+"g2.info.senses-003"
+]
+},
+{
+"item": "Виды информации",
+"keywords": [
+"информац"
+],
+"tasks": [
+"g2.info.senses-004",
+"g2.info.senses-005",
+"g2.info.senses-006",
+"g2.info.senses-007"
+]
+},
+{
+"item": "Знаки и символы",
+"keywords": [
+"знаки",
+"симво"
+],
+"tasks": [
+"g2.info.senses-008",
+"g2.info.senses-009",
+"g2.info.senses-010"
+]
+}
+],
+"g2.info.sequence": [
+{
+"item": "Последовательность действий",
+"keywords": [
+"последовательнос",
+"действ"
+],
+"tasks": [
+"g2.info.sequence-001",
+"g2.info.sequence-002",
+"g2.info.sequence-003"
+]
+},
+{
+"item": "Команды со стрелками",
+"keywords": [
+"коман",
+"стрелка"
+],
+"tasks": [
+"g2.info.sequence-004",
+"g2.info.sequence-005",
+"g2.info.sequence-006",
+"g2.info.sequence-007"
+]
+},
+{
+"item": "Узоры",
+"keywords": [
+"узоры"
+],
+"tasks": [
+"g2.info.sequence-008",
+"g2.info.sequence-009",
+"g2.info.sequence-010"
+]
+}
+],
+"g2.info.online": [
+{
+"item": "Личные данные",
+"keywords": [
+"личн",
+"данн"
+],
+"tasks": [
+"g2.info.online-001",
+"g2.info.online-002"
+]
+},
+{
+"item": "Незнакомец в сети",
+"keywords": [
+"незнаком",
+"сети"
+],
+"tasks": [
+"g2.info.online-003",
+"g2.info.online-004"
+]
+},
+{
+"item": "Перерывы и сон",
+"keywords": [
+"переры"
+],
+"tasks": [
+"g2.info.online-005",
+"g2.info.online-006"
+]
+},
+{
+"item": "Комментарии и мемы",
+"keywords": [
+"комментар",
+"мемы"
+],
+"tasks": [
+"g2.info.online-007",
+"g2.info.online-008",
+"g2.info.online-009",
+"g2.info.online-010"
+]
+}
+],
+"g2.info.ciphers": [
+{
+"item": "Шифр сдвига",
+"keywords": [
+"шифр",
+"сдви"
+],
+"tasks": [
+"g2.info.ciphers-001",
+"g2.info.ciphers-002",
+"g2.info.ciphers-003",
+"g2.info.ciphers-004",
+"g2.info.ciphers-010"
+]
+},
+{
+"item": "Значки вместо букв",
+"keywords": [
+"знач",
+"вмес",
+"букв"
+],
+"tasks": [
+"g2.info.ciphers-001",
+"g2.info.ciphers-002",
+"g2.info.ciphers-003",
+"g2.info.ciphers-005",
+"g2.info.ciphers-006",
+"g2.info.ciphers-007",
+"g2.info.ciphers-008",
+"g2.info.ciphers-010"
+]
+},
+{
+"item": "Светофор и азбука Морзе",
+"keywords": [
+"светоф",
+"азбу",
+"морзе"
+],
+"tasks": [
+"g2.info.ciphers-008",
+"g2.info.ciphers-009",
+"g2.info.ciphers-010"
+]
+}
+],
+"g2.info.robot_loops": [
+{
+"item": "Команды роботу",
+"keywords": [
+"коман",
+"робо"
+],
+"tasks": [
+"g2.info.robot_loops-001",
+"g2.info.robot_loops-002",
+"g2.info.robot_loops-003",
+"g2.info.robot_loops-005",
+"g2.info.robot_loops-006",
+"g2.info.robot_loops-008",
+"g2.info.robot_loops-009",
+"g2.info.robot_loops-010"
+]
+},
+{
+"item": "Повторение действий",
+"keywords": [
+"повторен",
+"действ"
+],
+"tasks": [
+"g2.info.robot_loops-004",
+"g2.info.robot_loops-005",
+"g2.info.robot_loops-006",
+"g2.info.robot_loops-007"
+]
+},
+{
+"item": "Поиск ошибки в программе",
+"keywords": [
+"поиск",
+"ошиб",
+"програм"
+],
+"tasks": [
+"g2.info.robot_loops-006",
+"g2.info.robot_loops-008",
+"g2.info.robot_loops-009",
+"g2.info.robot_loops-010"
+]
+}
+],
+"g2.info.logic_games": [
+{
+"item": "Верно и неверно",
+"keywords": [
+"верно",
+"невер"
+],
+"tasks": [
+"g2.info.logic_games-001",
+"g2.info.logic_games-002",
+"g2.info.logic_games-003",
+"g2.info.logic_games-006"
+]
+},
+{
+"item": "Условия И и ИЛИ",
+"keywords": [
+"услов"
+],
+"tasks": [
+"g2.info.logic_games-004",
+"g2.info.logic_games-005",
+"g2.info.logic_games-006",
+"g2.info.logic_games-007",
+"g2.info.logic_games-008",
+"g2.info.logic_games-009"
+]
+},
+{
+"item": "Сортировка по двум признакам",
+"keywords": [
+"сортиров",
+"двум",
+"признак"
+],
+"tasks": [
+"g2.info.logic_games-008",
+"g2.info.logic_games-009",
+"g2.info.logic_games-010"
+]
+}
+],
+"g2.info.pixels_files": [
+{
+"item": "Рисунки из клеточек",
+"keywords": [
+"рисун",
+"клеточ"
+],
+"tasks": [
+"g2.info.pixels_files-001",
+"g2.info.pixels_files-002",
+"g2.info.pixels_files-003",
+"g2.info.pixels_files-007",
+"g2.info.pixels_files-008"
+]
+},
+{
+"item": "Таблицы и списки",
+"keywords": [
+"табли",
+"спис"
+],
+"tasks": [
+"g2.info.pixels_files-004",
+"g2.info.pixels_files-005",
+"g2.info.pixels_files-006"
+]
+},
+{
+"item": "Файлы и папки",
+"keywords": [
+"файлы",
+"папки"
+],
+"tasks": [
+"g2.info.pixels_files-007",
+"g2.info.pixels_files-008",
+"g2.info.pixels_files-009",
+"g2.info.pixels_files-010"
+]
+}
+],
 "g3.math.rep_addsub": [
 {
 "item": "приёмы сложения и вычитания",
@@ -9835,6 +10181,215 @@
 ]
 }
 ],
+"g3.info.devices": [
+{
+"item": "Ввод и вывод",
+"keywords": [
+"ввод",
+"вывод"
+],
+"tasks": [
+"g3.info.devices-001",
+"g3.info.devices-002",
+"g3.info.devices-003"
+]
+},
+{
+"item": "Память компьютера",
+"keywords": [
+"памя",
+"компьюте"
+],
+"tasks": [
+"g3.info.devices-001",
+"g3.info.devices-002",
+"g3.info.devices-003",
+"g3.info.devices-004",
+"g3.info.devices-005",
+"g3.info.devices-006"
+]
+},
+{
+"item": "Файлы и папки",
+"keywords": [
+"файлы",
+"папки"
+],
+"tasks": [
+"g3.info.devices-004",
+"g3.info.devices-007",
+"g3.info.devices-008",
+"g3.info.devices-009",
+"g3.info.devices-010"
+]
+}
+],
+"g3.info.codes": [
+{
+"item": "Секретный шифр",
+"keywords": [
+"секретн",
+"шифр"
+],
+"tasks": [
+"g3.info.codes-001",
+"g3.info.codes-002",
+"g3.info.codes-003"
+]
+},
+{
+"item": "Пиксельные картинки",
+"keywords": [
+"пиксельн",
+"картин"
+],
+"tasks": [
+"g3.info.codes-004",
+"g3.info.codes-005",
+"g3.info.codes-006"
+]
+},
+{
+"item": "Светофор и азбука Морзе",
+"keywords": [
+"светоф",
+"азбу",
+"морзе"
+],
+"tasks": [
+"g3.info.codes-007",
+"g3.info.codes-008",
+"g3.info.codes-009",
+"g3.info.codes-010"
+]
+}
+],
+"g3.info.algorithms": [
+{
+"item": "Программа для робота",
+"keywords": [
+"програм",
+"робо"
+],
+"tasks": [
+"g3.info.algorithms-001",
+"g3.info.algorithms-002",
+"g3.info.algorithms-003",
+"g3.info.algorithms-004",
+"g3.info.algorithms-005",
+"g3.info.algorithms-006"
+]
+},
+{
+"item": "Ошибки в программе",
+"keywords": [
+"ошиб",
+"програм"
+],
+"tasks": [
+"g3.info.algorithms-001",
+"g3.info.algorithms-002",
+"g3.info.algorithms-003",
+"g3.info.algorithms-004",
+"g3.info.algorithms-005",
+"g3.info.algorithms-006"
+]
+},
+{
+"item": "Алгоритмы в жизни",
+"keywords": [
+"алгорит",
+"жизни"
+],
+"tasks": [
+"g3.info.algorithms-007",
+"g3.info.algorithms-008",
+"g3.info.algorithms-009",
+"g3.info.algorithms-010"
+]
+}
+],
+"g3.info.logic": [
+{
+"item": "Истина и ложь",
+"keywords": [
+"исти",
+"ложь"
+],
+"tasks": [
+"g3.info.logic-001",
+"g3.info.logic-002",
+"g3.info.logic-003"
+]
+},
+{
+"item": "Объекты и свойства",
+"keywords": [
+"объек",
+"свойст"
+],
+"tasks": [
+"g3.info.logic-004",
+"g3.info.logic-005",
+"g3.info.logic-006"
+]
+},
+{
+"item": "Закономерности",
+"keywords": [
+"закономернос"
+],
+"tasks": [
+"g3.info.logic-007",
+"g3.info.logic-008",
+"g3.info.logic-009",
+"g3.info.logic-010"
+]
+}
+],
+"g3.info.online": [
+{
+"item": "Кузница паролей",
+"keywords": [
+"кузни",
+"парол"
+],
+"tasks": [
+"g3.info.online-001",
+"g3.info.online-002",
+"g3.info.online-003",
+"g3.info.online-005",
+"g3.info.online-006"
+]
+},
+{
+"item": "Ловушки",
+"keywords": [
+"ловуш"
+],
+"tasks": [
+"g3.info.online-004",
+"g3.info.online-005",
+"g3.info.online-006"
+]
+},
+{
+"item": "Культура общения и травля",
+"keywords": [
+"культу",
+"общен",
+"трав"
+],
+"tasks": [
+"g3.info.online-004",
+"g3.info.online-006",
+"g3.info.online-007",
+"g3.info.online-008",
+"g3.info.online-009",
+"g3.info.online-010"
+]
+}
+],
 "g4.math.rep_num": [
 {
 "item": "нумерация",
@@ -14035,6 +14590,218 @@
 "g4.read.lagerlof-007",
 "g4.read.lagerlof-008",
 "g4.read.lagerlof-010"
+]
+}
+],
+"g4.info.inside": [
+{
+"item": "Процессор, память и монитор",
+"keywords": [
+"процесс",
+"памя",
+"монит"
+],
+"tasks": [
+"g4.info.inside-001",
+"g4.info.inside-002",
+"g4.info.inside-003",
+"g4.info.inside-005"
+]
+},
+{
+"item": "Программы",
+"keywords": [
+"програм"
+],
+"tasks": [
+"g4.info.inside-001",
+"g4.info.inside-004",
+"g4.info.inside-005",
+"g4.info.inside-006"
+]
+},
+{
+"item": "Облако и интернет",
+"keywords": [
+"обла",
+"интерн"
+],
+"tasks": [
+"g4.info.inside-007",
+"g4.info.inside-008",
+"g4.info.inside-009",
+"g4.info.inside-010"
+]
+}
+],
+"g4.info.binary": [
+{
+"item": "Двоичный код",
+"keywords": [
+"двоичн"
+],
+"tasks": [
+"g4.info.binary-001",
+"g4.info.binary-002",
+"g4.info.binary-003",
+"g4.info.binary-004"
+]
+},
+{
+"item": "Кодирование рисунка",
+"keywords": [
+"кодирован",
+"рисун"
+],
+"tasks": [
+"g4.info.binary-005",
+"g4.info.binary-006",
+"g4.info.binary-007"
+]
+},
+{
+"item": "Таблицы",
+"keywords": [
+"табли"
+],
+"tasks": [
+"g4.info.binary-008",
+"g4.info.binary-009",
+"g4.info.binary-010"
+]
+}
+],
+"g4.info.algorithms": [
+{
+"item": "Повторения",
+"keywords": [
+"повторен"
+],
+"tasks": [
+"g4.info.algorithms-001",
+"g4.info.algorithms-002",
+"g4.info.algorithms-003"
+]
+},
+{
+"item": "Ветвление",
+"keywords": [
+"ветвлен"
+],
+"tasks": [
+"g4.info.algorithms-004",
+"g4.info.algorithms-005",
+"g4.info.algorithms-006"
+]
+},
+{
+"item": "Рисование черепашкой",
+"keywords": [
+"рисован",
+"черепашк"
+],
+"tasks": [
+"g4.info.algorithms-007",
+"g4.info.algorithms-008",
+"g4.info.algorithms-009",
+"g4.info.algorithms-010"
+]
+}
+],
+"g4.info.sets": [
+{
+"item": "Круги Эйлера",
+"keywords": [
+"круги",
+"эйле"
+],
+"tasks": [
+"g4.info.sets-001",
+"g4.info.sets-002",
+"g4.info.sets-003"
+]
+},
+{
+"item": "Логические задачи",
+"keywords": [
+"логическ",
+"зада"
+],
+"tasks": [
+"g4.info.sets-004",
+"g4.info.sets-005",
+"g4.info.sets-006"
+]
+},
+{
+"item": "И, ИЛИ, НЕ",
+"keywords": [
+"или",
+"не"
+],
+"tasks": [
+"g4.info.sets-001",
+"g4.info.sets-002",
+"g4.info.sets-004",
+"g4.info.sets-005",
+"g4.info.sets-007",
+"g4.info.sets-008",
+"g4.info.sets-009",
+"g4.info.sets-010"
+]
+}
+],
+"g4.info.online": [
+{
+"item": "Мошенники",
+"keywords": [
+"мошенни"
+],
+"tasks": [
+"g4.info.online-001",
+"g4.info.online-002"
+]
+},
+{
+"item": "Проверка новостей",
+"keywords": [
+"провер",
+"новост"
+],
+"tasks": [
+"g4.info.online-002",
+"g4.info.online-003",
+"g4.info.online-004",
+"g4.info.online-005",
+"g4.info.online-006",
+"g4.info.online-007",
+"g4.info.online-011"
+]
+},
+{
+"item": "Вирусы и антивирус",
+"keywords": [
+"виру",
+"антивир"
+],
+"tasks": [
+"g4.info.online-006",
+"g4.info.online-007"
+]
+},
+{
+"item": "Цифровой след, авторство и травля",
+"keywords": [
+"цифров",
+"след",
+"авторст",
+"трав"
+],
+"tasks": [
+"g4.info.online-008",
+"g4.info.online-009",
+"g4.info.online-010",
+"g4.info.online-011"
 ]
 }
 ]

@@ -97,12 +97,40 @@ static func check_fix(task: Dictionary, picked_index: int, replacement: String) 
 	return picked_index == int(task.get("wrong", -1))
 
 
+const ROBOT_STEPS := {"↑": Vector2i.UP, "→": Vector2i.RIGHT, "↓": Vector2i.DOWN, "←": Vector2i.LEFT}
+
+
+static func robot_step(rows: Array, from: Vector2i, command: String) -> Vector2i:
+	if not ROBOT_STEPS.has(command):
+		return Vector2i(-1, -1)
+	var next: Vector2i = from + ROBOT_STEPS[command]
+	if next.y < 0 or next.y >= rows.size() or next.x < 0 or next.x >= str(rows[0]).length() or rows[next.y][next.x] == "#":
+		return Vector2i(-1, -1)
+	return next
+
+
+static func pixel_cells(rows: Array) -> Array[Vector2i]:
+	var points: Array[Vector2i] = []
+	for y in rows.size():
+		for x in str(rows[y]).length():
+			if rows[y][x] == "1":
+				points.append(Vector2i(x, y))
+	return points
+
+
+static func pixel_labels(points: Array) -> PackedStringArray:
+	var labels := PackedStringArray()
+	for point in points:
+		labels.append("%s%d" % ["АБВГДЕ"[point.y], point.x + 1])
+	return labels
+
+
 ## Текст правильного ответа для журнала ошибок и экрана разбора.
 static func answer_text(task: Dictionary) -> String:
 	match str(task.get("type", "")):
 		"multi":
 			return ", ".join(PackedStringArray(task.get("answer", [])))
-		"order":
+		"order", "robot":
 			return " → ".join(PackedStringArray(task.get("answer", [])))
 		"build":
 			return str(task.get("joiner", " ")).join(PackedStringArray(task.get("answer", [])))

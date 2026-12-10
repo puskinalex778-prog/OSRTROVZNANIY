@@ -1,0 +1,486 @@
+{
+ "cat": {
+  "hello": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "explain": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "happy": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "support": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "sad": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "eat": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  }
+ },
+ "cloud": {
+  "hello": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "explain": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "happy": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "support": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "sad": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "eat": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  }
+ },
+ "robot": {
+  "hello": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "explain": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "happy": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "support": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "sad": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "eat": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  }
+ },
+ "fox": {
+  "hello": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "explain": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "happy": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "support": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "sad": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  },
+  "eat": {
+   "cols": 4,
+   "rows": 2,
+   "frames": 8,
+   "total": 8,
+   "loop": true
+  }
+ },
+ "raccoon": {
+  "hello": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "explain": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "happy": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "support": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "sad": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "eat": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  }
+ },
+ "owl": {
+  "hello": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "explain": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "happy": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "support": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "sad": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "eat": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  }
+ },
+ "lumik": {
+  "hello": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "explain": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "happy": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "support": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "sad": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "walk": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 5,
+   "total": 6,
+   "loop": true
+  }
+ },
+ "kid_a": {
+  "hello": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "explain": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "happy": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "support": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "sad": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "walk": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 5,
+   "total": 6,
+   "loop": true
+  }
+ },
+ "kid_c": {
+  "hello": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "explain": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "happy": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "support": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "sad": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "walk": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 5,
+   "total": 6,
+   "loop": true
+  }
+ },
+ "kid_d": {
+  "hello": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "explain": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "happy": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "support": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "sad": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "walk": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 5,
+   "total": 6,
+   "loop": true
+  }
+ },
+ "kid_f": {
+  "hello": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "explain": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "happy": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "support": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "sad": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 6,
+   "total": 6,
+   "loop": false
+  },
+  "walk": {
+   "cols": 3,
+   "rows": 2,
+   "frames": 5,
+   "total": 6,
+   "loop": true
+  }
+ }
+}

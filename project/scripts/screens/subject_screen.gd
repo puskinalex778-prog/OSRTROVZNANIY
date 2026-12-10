@@ -8,7 +8,7 @@ var subject = "math"
 func setup(params: Dictionary) -> void:
 	subject = str(params.get("subject", "math"))
 	Audio.music_subject(subject)
-	make_layout("sky", 24, 0.25)
+	make_layout("island_" + subject, 24, 0.15)
 	var grade = Profiles.current_grade()
 	root.add_child(UIKit.top_bar("%s %s" % [UIKit.SUBJECT_ICONS[subject], Content.SUBJECT_TITLES[subject]], Router.back))
 	var mentor_row = UIKit.hbox(12)

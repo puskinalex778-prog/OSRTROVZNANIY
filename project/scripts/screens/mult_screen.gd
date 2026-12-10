@@ -43,9 +43,12 @@ var bl_bot_bar: ProgressBar
 
 func setup(_params: Dictionary) -> void:
 	set_meta("learning", true)
-	make_layout("calm", 20, 0.0)
+	make_layout("island_mult", 20, 0.0)
 	Audio.music_subject("math")
-	root.add_child(UIKit.top_bar("✖️ Мастерская умножения", Router.back))
+	var bar = UIKit.top_bar("✖️ Мастерская умножения", Router.back)
+	var board = ChalkboardOverlay.new()
+	bar.add_child(ChalkboardOverlay.make_toggle_button(board))
+	root.add_child(bar)
 	var body = UIKit.hbox(12)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mentor = CharacterView.new("robot", Vector2(170, 210))
@@ -58,6 +61,7 @@ func setup(_params: Dictionary) -> void:
 	card.add_child(UIKit.scroll(area))
 	body.add_child(card)
 	root.add_child(body)
+	add_child(board)
 	_hub()
 
 

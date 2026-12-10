@@ -10,7 +10,7 @@ const PROGRESS_FORMAT := "ostrova-progress"
 const INDEX_VERSION := 1
 const PROGRESS_VERSION := 2
 const MAX_ANSWERS := 6000
-const AVATARS := ["kid_a", "kid_b", "kid_c", "kid_d", "kid_e", "kid_f"]
+const AVATARS := ["kid_a", "kid_c", "kid_d", "kid_f"]
 
 var _index = {"profiles": [], "current": ""}
 var _progress = {}   # id -> dict
@@ -127,7 +127,7 @@ func delete_profile(id: String) -> void:
 			break
 	_progress.erase(id)
 	SaveStore.remove("progress_%s.json" % id)
-	for kind in ["sun", "flag"]:
+	for kind in ["sun", "flag", "house_wall"]:
 		_custom_tex_cache.erase(id + ":" + kind)
 		var p_art = custom_art_path(kind, id)
 		if FileAccess.file_exists(p_art):
@@ -141,8 +141,9 @@ func delete_profile(id: String) -> void:
 # ---------------- прогресс ----------------
 func _new_progress(id: String) -> Dictionary:
 	return {"profile_id": id, "grades": {}, "answers": [], "errors": {}, "sessions": [], "mult": {}, "achievements": {},
-		"assigned": [], "daily": {}, "stars": 0, "treats": 2, "streak_days": 0, "streak_last": "", "streak_freeze": 1,
-		"daily_quest_day": "", "hero_island": {"house": false, "tree": false, "lantern": false, "pet": "", "pet_xp": {}},
+		"assigned": [], "daily": {}, "stars": 0, "planks": 0, "treats": 2, "streak_days": 0, "streak_last": "", "streak_freeze": 1,
+		"daily_quest_day": "", "chest_claimed_day": "", "intro_cutscene_done": false, "sun_choice": "",
+		"hero_island": {"house": false, "tree": false, "lantern": false, "flag": false, "pet": "", "pet_xp": {}},
 		"stickers": {"owned": [], "favorite": ""}}
 
 
@@ -159,6 +160,8 @@ func migrate(p: Dictionary, from_version: int) -> Dictionary:
 	for k in ["answers", "sessions", "assigned"]:
 		if typeof(p.get(k)) != TYPE_ARRAY:
 			p[k] = []
+	if not p.has("planks"):
+		p["planks"] = 0
 	if not p.has("treats"):
 		p["treats"] = 2
 	if not p.has("streak_days"):
@@ -169,10 +172,17 @@ func migrate(p: Dictionary, from_version: int) -> Dictionary:
 		p["streak_freeze"] = 1
 	if not p.has("daily_quest_day"):
 		p["daily_quest_day"] = ""
+	if not p.has("chest_claimed_day"):
+		p["chest_claimed_day"] = ""
+	if not p.has("intro_cutscene_done"):
+		p["intro_cutscene_done"] = false
+	if not p.has("sun_choice"):
+		p["sun_choice"] = ""
 	var hi: Dictionary = p["hero_island"]
 	if not hi.has("house"): hi["house"] = false
 	if not hi.has("tree"): hi["tree"] = false
 	if not hi.has("lantern"): hi["lantern"] = false
+	if not hi.has("flag"): hi["flag"] = false
 	if not hi.has("pet"): hi["pet"] = ""
 	if typeof(hi.get("pet_xp")) != TYPE_DICTIONARY: hi["pet_xp"] = {}
 	var st: Dictionary = p["stickers"]
@@ -307,6 +317,8 @@ func record_answer(task: Dictionary, outcome: String, given: String, tries: int,
 			e2["repeat_ok"] = int(e2.get("repeat_ok", 0)) + 1
 			e2["status"] = "fixed" if int(e2["repeat_ok"]) >= 2 else "improving"
 	# сохраняем после каждого ответа: при внезапном закрытии теряется не больше одного ответа
+	if outcome == "first":
+		add_planks(1)
 	update_streak()
 	save_progress()
 
@@ -332,6 +344,7 @@ func finish_lesson(topic_id: String, solved: int, first_ok: int, total: int, min
 	if ratio >= 0.6:
 		st["status"] = "done"
 		add_treats(1)
+		add_planks(maxi(1, stars))
 		var info = Content.topic_info(topic_id)
 		var subj = str(info.get("subject", ""))
 		var subj_stickers = {"math": "abacus", "rus": "quill", "world": "dino_globe", "eng": "compass_eng", "read": "magic_book"}
@@ -407,8 +420,57 @@ func save_custom_art(kind: String, img: Image, id: String = "") -> bool:
 	if typeof(pr.get("world_art")) != TYPE_DICTIONARY:
 		pr["world_art"] = {}
 	pr["world_art"][kind] = true
+	if kind == "sun":
+		pr["sun_choice"] = "custom"
 	save_progress(id)
 	return true
+
+
+func has_sun_returned(id: String = "") -> bool:
+	var pr = progress(id)
+	return custom_texture("sun", id) != null or str(pr.get("sun_choice", "")) == "default"
+
+
+func use_default_sun(id: String = "") -> void:
+	var pr = progress(id)
+	pr["sun_choice"] = "default"
+	save_progress(id)
+
+
+func sun_texture(id: String = "") -> Texture2D:
+	var custom = custom_texture("sun", id)
+	if custom != null:
+		return custom
+	if str(progress(id).get("sun_choice", "")) == "default":
+		return ArtLib.tex("world/sun")
+	return null
+
+
+func planks_count(id: String = "") -> int:
+	return int(progress(id).get("planks", 0))
+
+
+func add_planks(amount: int, id: String = "") -> int:
+	var pr = progress(id)
+	pr["planks"] = maxi(0, int(pr.get("planks", 0)) + amount)
+	return int(pr["planks"])
+
+
+func is_chest_ready(id: String = "") -> bool:
+	return str(progress(id).get("chest_claimed_day", "")) != Time.get_date_string_from_system()
+
+
+func claim_daily_chest(id: String = "") -> Dictionary:
+	var pr = progress(id)
+	var today = Time.get_date_string_from_system()
+	if str(pr.get("chest_claimed_day", "")) == today:
+		return {"ok": false}
+	pr["chest_claimed_day"] = today
+	pr["stars"] = int(pr.get("stars", 0)) + 2
+	add_planks(2, id)
+	add_treats(1, id)
+	save_progress(id)
+	return {"ok": true, "stars": 2, "planks": 2, "treats": 1}
 
 
 func custom_texture(kind: String, id: String = "") -> Texture2D:
@@ -436,13 +498,18 @@ func custom_texture(kind: String, id: String = "") -> Texture2D:
 func world_state(id: String = "") -> Dictionary:
 	var pr = progress(id)
 	var stars = int(pr.get("stars", 0))
+	var planks = int(pr.get("planks", 0))
+	var power = float(stars) + float(planks) * 0.25
 	var bridges = [
-		clampf(float(stars) / 3.0, 0.0, 1.0),
-		clampf(float(stars - 3) / 5.0, 0.0, 1.0),
-		clampf(float(stars - 8) / 7.0, 0.0, 1.0),
-		clampf(float(stars - 15) / 10.0, 0.0, 1.0),
+		clampf(power / 3.0, 0.0, 1.0),
+		clampf((power - 3.0) / 5.0, 0.0, 1.0),
+		clampf((power - 8.0) / 7.0, 0.0, 1.0),
+		clampf((power - 15.0) / 10.0, 0.0, 1.0),
+		clampf((power - 25.0) / 10.0, 0.0, 1.0),
+		clampf((power - 35.0) / 10.0, 0.0, 1.0),
 	]
 	var unlocks = {
+		"ladder": stars >= 1 or planks >= 1,
 		"boat": stars >= 3,
 		"rainbow": stars >= 8,
 		"balloon": stars >= 15,
@@ -450,6 +517,7 @@ func world_state(id: String = "") -> Dictionary:
 		"crown": stars >= 40,
 	}
 	var goals = [
+		[1, "🪜 Лестница на первый остров"],
 		[3, "⛵ Кораблик и 1-й мостик"],
 		[8, "🌈 Радуга и 2-й мостик"],
 		[15, "🎈 Воздушный шар и 3-й мостик"],
@@ -462,14 +530,19 @@ func world_state(id: String = "") -> Dictionary:
 			next_goal = {"need": int(g[0]) - stars, "target": int(g[0]), "title": str(g[1])}
 			break
 	var has_sun = custom_texture("sun", id) != null
+	var has_sun_ret = has_sun_returned(id)
 	var has_flag = custom_texture("flag", id) != null
+	var has_wall = custom_texture("house_wall", id) != null
 	return {
 		"stars": stars,
+		"planks": planks,
 		"bridges": bridges,
 		"unlocks": unlocks,
 		"next_goal": next_goal,
 		"has_sun": has_sun,
+		"has_sun_returned": has_sun_ret,
 		"has_flag": has_flag,
+		"has_house_wall": has_wall,
 	}
 
 
@@ -539,6 +612,7 @@ func complete_daily_quest(id: String = "") -> String:
 	var pr = progress(id)
 	pr["daily_quest_day"] = Time.get_date_string_from_system()
 	pr["stars"] = int(pr.get("stars", 0)) + 3
+	add_planks(3, id)
 	add_treats(2, id)
 	update_streak(id)
 	var got = unlock_sticker("daily_chest", id)

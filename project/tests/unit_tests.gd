@@ -68,7 +68,7 @@ var pid_b := ""
 
 func test_profiles_isolation() -> void:
 	pid_a = Profiles.create_profile("Тест А", "girl", "kid_a", 2)
-	pid_b = Profiles.create_profile("Тест Б", "boy", "kid_b", 4)
+	pid_b = Profiles.create_profile("Тест Б", "boy", "kid_c", 4)
 	ok(pid_a != pid_b and pid_a.begins_with("p"), "profiles: стабильные разные id")
 	ok(Profiles.get_profile(pid_a)["grade"] == 2 and Profiles.get_profile(pid_b)["grade"] == 4, "profiles: класс сохранён")
 	Profiles.select(pid_a)

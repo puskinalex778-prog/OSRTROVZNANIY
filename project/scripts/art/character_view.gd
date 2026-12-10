@@ -45,6 +45,95 @@ var _next_idle = 5.0
 var _custom_flag_tex: Texture2D = null
 var _flag_checked = false
 
+static var _anim_meta: Dictionary = {}
+static var _meta_loaded := false
+var _sheet_cache: Dictionary = {}
+
+
+static func _get_anim_meta() -> Dictionary:
+	if not _meta_loaded:
+		_meta_loaded = true
+		var p = "res://assets/art/characters/anim/meta.json"
+		if FileAccess.file_exists(p):
+			var txt = FileAccess.get_file_as_string(p)
+			var parsed = JSON.parse_string(txt)
+			if typeof(parsed) == TYPE_DICTIONARY:
+				_anim_meta = parsed
+	return _anim_meta
+
+
+func _action_for_state() -> String:
+	if state == "happy" or state == "finish":
+		return "happy"
+	if state == "walk":
+		return "walk"
+	if state == "sad":
+		return "sad"
+	if state == "eat":
+		return "eat"
+	if state == "support" or state == "think":
+		return "support"
+	if state == "wave":
+		return "hello"
+	if state == "explain" or talking:
+		return "explain"
+	return ""
+
+
+func _sheet_tex(act: String) -> Texture2D:
+	if _sheet_cache.has(act):
+		return _sheet_cache[act]
+	var p = "res://assets/art/characters/anim/%s/%s.png" % [kind, act]
+	var t: Texture2D = load(p) if ResourceLoader.exists(p) else null
+	_sheet_cache[act] = t
+	return t
+
+
+func _draw_anim_sheet(root: Vector2, t: float, a: float) -> bool:
+	var act = _action_for_state()
+	if act == "":
+		return false
+	var meta: Dictionary = _get_anim_meta()
+	if not meta.has(kind):
+		return false
+	var acts: Dictionary = meta[kind]
+	if not acts.has(act):
+		return false
+	var info: Dictionary = acts[act]
+	var tex = _sheet_tex(act)
+	if tex == null:
+		return false
+	var cols = maxi(1, int(info.get("cols", 1)))
+	var rows = maxi(1, int(info.get("rows", 1)))
+	var frames = maxi(1, int(info.get("frames", cols * rows)))
+	var is_loop = bool(info.get("loop", false)) or act == "walk" or talking or state == "wave"
+	var fps := 8.0
+	var frame_idx := 0
+	if not Settings.reduce_motion:
+		var elapsed = t if (act == "walk" or talking) else _state_t
+		var raw_f = int(floor(elapsed * fps))
+		if is_loop:
+			frame_idx = raw_f % frames
+		else:
+			frame_idx = mini(raw_f, frames - 1)
+	var cw = tex.get_size().x / float(cols)
+	var ch = tex.get_size().y / float(rows)
+	var col = frame_idx % cols
+	var row = frame_idx / cols
+	var src = Rect2(col * cw, row * ch, cw, ch)
+	var s = _sc()
+	var base = _base_xf_origin()
+	var sq = Vector2(1.0 + 0.014 * sin(t * 2.2) * a, 1.0 - 0.014 * sin(t * 2.2) * a)
+	_visual_rot = lerpf(_visual_rot, 0.0, _smooth_weight)
+	_visual_sq = _visual_sq.lerp(sq, _smooth_weight)
+	draw_set_transform(base + root * s, _visual_rot, Vector2(s * facing * _visual_sq.x, s * _visual_sq.y))
+	var box_h := 278.0
+	var box_w = box_h * (cw / maxf(1.0, ch))
+	var dst = Rect2(-box_w * 0.5, -box_h, box_w, box_h)
+	draw_texture_rect_region(tex, dst, src)
+	draw_set_transform(base, 0.0, Vector2(s * facing, s))
+	return true
+
 
 func _init(k: String = "lumik", sz: Vector2 = Vector2(220, 260)) -> void:
 	kind = k
@@ -151,12 +240,13 @@ func _draw() -> void:
 	var root = _visual_root
 	if show_flag:
 		_draw_hero_flag(root, t, a)
-	var img = _pose
-	if img:
-		_draw_image(img, root, t, a)
-	else:
-		draw_set_transform(base + root * s, 0.0, Vector2(s * facing * breathe_sq.x, s * breathe_sq.y))
-		_draw_vector(Vector2.ZERO, t, a)
+	if not _draw_anim_sheet(root, t, a):
+		var img = _pose
+		if img:
+			_draw_image(img, root, t, a)
+		else:
+			draw_set_transform(base + root * s, 0.0, Vector2(s * facing * breathe_sq.x, s * breathe_sq.y))
+			_draw_vector(Vector2.ZERO, t, a)
 	draw_set_transform(base, 0.0, Vector2(s * facing, s))
 	_draw_effects(root, t, a)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

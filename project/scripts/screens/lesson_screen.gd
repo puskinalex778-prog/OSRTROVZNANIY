@@ -30,6 +30,7 @@ var progress_lbl: Label
 var feedback: PanelContainer
 var view: TaskView
 var _scroll: ScrollContainer
+var _board: ChalkboardOverlay
 
 
 func setup(params: Dictionary) -> void:
@@ -38,12 +39,12 @@ func setup(params: Dictionary) -> void:
 	topic_id = str(params.get("topic", ""))
 	started_at = Time.get_unix_time_from_system()
 	queue = _build_queue(params)
-	make_layout("calm", 18, 0.0)
 	var subj = "math"
 	if topic_id != "":
 		subj = Content.topic_info(topic_id).get("subject", "math")
 	elif queue.size() > 0:
 		subj = str(queue[0].get("subject", "math"))
+	make_layout("island_" + subj, 18, 0.0)
 	Audio.music_subject(subj)
 	var title = Content.topic_info(topic_id).get("title", "") if topic_id != "" else ("🎁 Задачка дня" if mode == "daily" else ("Работа над ошибками" if mode == "review" else "Задания от родителей"))
 	var bar = UIKit.top_bar(title, Router.back)
@@ -54,6 +55,8 @@ func setup(params: Dictionary) -> void:
 	progress_lbl = UIKit.nowrap(UIKit.label("", 22, Color.WHITE, "bold"))
 	bar.add_child(progress_lbl)
 	bar.add_child(progress)
+	_board = ChalkboardOverlay.new()
+	bar.add_child(ChalkboardOverlay.make_toggle_button(_board))
 	var speak = UIKit.button("🔈", Color("1098ad"), 28, Vector2(72, 64))
 	speak.tooltip_text = "Прочитать задание вслух"
 	speak.pressed.connect(_read_aloud)
@@ -88,6 +91,7 @@ func setup(params: Dictionary) -> void:
 	feedback = UIKit.panel(Color.WHITE, 22, 16)
 	feedback.visible = false
 	root.add_child(feedback)
+	add_child(_board)
 	if queue.is_empty():
 		_show_empty()
 	else:
@@ -160,6 +164,9 @@ func _process(delta: float) -> void:
 func _show_task() -> void:
 	for c in card_box.get_children():
 		c.queue_free()
+	if is_instance_valid(_board):
+		_board.clear_board()
+		_board.visible = false
 	feedback.visible = false
 	bubble.visible = false
 	tries = 0

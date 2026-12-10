@@ -39,6 +39,8 @@ func _process(delta: float) -> void:
 
 
 func _bg_name() -> String:
+	if mode.begins_with("island_"):
+		return "bg/" + mode
 	return "bg/" + ("sky" if mode == "map" else mode)
 
 
@@ -48,6 +50,8 @@ func _draw() -> void:
 	var bg = ArtLib.tex(_bg_name())
 	if bg:
 		ArtLib.draw_cover(self, bg, Rect2(Vector2.ZERO, size))
+		if mode in ["sky", "map", "calm", "night"]:
+			_draw_sprite_clouds(W, H)
 		_draw_sky_sparkles(W, H)
 	else:
 		_draw_sky(W, H)
@@ -59,12 +63,15 @@ func _draw() -> void:
 	if bool(world_unlocks.get("rainbow", false)):
 		_draw_rainbow(W, H)
 	if custom_sun != null and mode in ["sky", "map"]:
-		_draw_custom_sun(Vector2(W * 0.88, H * 0.15))
+		_draw_custom_sun(Vector2(W * 0.92, H * 0.14))
+	if mode in ["sky", "map"] and not islands.is_empty():
+		_draw_seagull(W, H)
 	if bool(world_unlocks.get("balloon", false)):
 		_draw_balloon(W, H)
 	if bool(world_unlocks.get("lighthouse", false)):
 		_draw_lighthouse_beam(W, H)
 	_draw_bridges(W, H)
+	_draw_ladder(W, H)
 	for i in islands.size():
 		var isl = islands[i]
 		_island(Vector2(isl["pos"].x * W, isl["pos"].y * H), isl.get("color", Color("5b6cff")),
@@ -73,6 +80,47 @@ func _draw() -> void:
 		_draw_boat(W, H)
 	if bool(world_unlocks.get("crown", false)):
 		_draw_crown_sparkles(W, H)
+
+
+func _draw_sprite_clouds(W: float, H: float) -> void:
+	var is_sunset = mode in ["calm", "night"]
+	var cnt = 6 if is_sunset else 4
+	var prefix = "world/cloud_sunset_" if is_sunset else "world/cloud_day_"
+	var tint = Color(0.55, 0.60, 0.85, 0.45) if mode == "night" else Color(1, 1, 1, 0.90)
+	for i in _clouds.size():
+		var cl = _clouds[i]
+		var tex = ArtLib.tex(prefix + str(i % cnt))
+		if tex == null:
+			continue
+		var x = fmod(cl["x"] + _t * cl["v"], 1.34) - 0.17
+		var pos = Vector2(x * W, cl["y"] * H)
+		var tw = 160.0 * float(cl["s"])
+		var th = tw * tex.get_size().y / maxf(1.0, tex.get_size().x)
+		draw_texture_rect(tex, Rect2(pos - Vector2(tw * 0.5, th * 0.5), Vector2(tw, th)), false, tint)
+
+
+func _draw_seagull(W: float, H: float) -> void:
+	var flap = int(floor(_t * 4.2)) % 2 if not Settings.reduce_motion else 0
+	var tex = ArtLib.tex("world/seagull_" + str(flap))
+	if tex == null:
+		return
+	var x = fmod(_t * 46.0 + W * 0.35, W + 180.0) - 90.0
+	var y = H * 0.14 + sin(_t * 2.1) * 16.0
+	var sz = Vector2(72, 72.0 * tex.get_size().y / maxf(1.0, tex.get_size().x))
+	draw_texture_rect(tex, Rect2(Vector2(x, y) - sz * 0.5, sz), false)
+
+
+func _draw_ladder(W: float, H: float) -> void:
+	if islands.is_empty() or not bool(world_unlocks.get("ladder", false)):
+		return
+	var tex = ArtLib.tex("world/ladder")
+	if tex == null:
+		return
+	var first = islands[0]
+	var p = Vector2(first["pos"].x * W - 62.0, first["pos"].y * H + sin(_t * 1.35) * 9.0 + 48.0)
+	var lw := 46.0
+	var lh = lw * tex.get_size().y / maxf(1.0, tex.get_size().x)
+	draw_texture_rect(tex, Rect2(p, Vector2(lw, lh)), false)
 
 
 func _draw_custom_sun(sun: Vector2) -> void:
@@ -91,22 +139,30 @@ func _draw_custom_sun(sun: Vector2) -> void:
 func _draw_bridges(W: float, H: float) -> void:
 	if islands.size() < 2 or bridges.is_empty():
 		return
+	var br_tex = ArtLib.tex("world/bridge")
 	for i in mini(islands.size() - 1, bridges.size()):
 		var prog = clampf(float(bridges[i]), 0.0, 1.0)
 		var p0 = Vector2(islands[i]["pos"].x * W, islands[i]["pos"].y * H + sin(_t * 1.35 + i * 1.25) * 9.0 + 18.0)
 		var p1 = Vector2(islands[i + 1]["pos"].x * W, islands[i + 1]["pos"].y * H + sin(_t * 1.35 + (i + 1) * 1.25) * 9.0 + 18.0)
-		var mid = (p0 + p1) * 0.5 + Vector2(0, 36.0)
-		var steps = 12
-		# Пунктирная основа будущего мостика
+		var mid = (p0 + p1) * 0.5 + Vector2(0, 28.0)
+		var steps = 10
 		for s in steps:
 			var t0 = float(s) / float(steps)
 			var t1 = float(s + 1) / float(steps)
 			var q0 = p0.lerp(mid, t0).lerp(mid.lerp(p1, t0), t0)
 			var q1 = p0.lerp(mid, t1).lerp(mid.lerp(p1, t1), t1)
 			if t1 <= prog + 0.01:
-				draw_line(q0, q1, Color("8b5a2b"), 9.0, true)
-				draw_line(q0 + Vector2(0, -10), q1 + Vector2(0, -10), Color("d9a066"), 3.0, true)
-				draw_line(q0, q0 + Vector2(0, -10), Color("b0754a"), 2.0, true)
+				if br_tex and s % 2 == 0:
+					var seg = q1 - q0
+					var seg_len = seg.length() * 2.05
+					var bh = seg_len * br_tex.get_size().y / maxf(1.0, br_tex.get_size().x)
+					draw_set_transform((q0 + q1) * 0.5, seg.angle(), Vector2.ONE)
+					draw_texture_rect(br_tex, Rect2(-seg_len * 0.5, -bh * 0.65, seg_len, bh), false)
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				elif br_tex == null:
+					draw_line(q0, q1, Color("8b5a2b"), 9.0, true)
+					draw_line(q0 + Vector2(0, -10), q1 + Vector2(0, -10), Color("d9a066"), 3.0, true)
+					draw_line(q0, q0 + Vector2(0, -10), Color("b0754a"), 2.0, true)
 				if prog >= 0.99 and s % 3 == 1:
 					var glow = 0.65 + 0.35 * sin(_t * 3.0 + float(s))
 					draw_circle(q0 + Vector2(0, -14), 10.0, Color(1.0, 0.90, 0.40, 0.35 * glow))
@@ -126,8 +182,17 @@ func _draw_rainbow(W: float, H: float) -> void:
 
 
 func _draw_boat(W: float, H: float) -> void:
-	var x = fmod(_t * 28.0 + W * 0.15, W + 160.0) - 80.0
-	var y = H * 0.87 + sin(_t * 2.2) * 5.0
+	var travel = maxf(200.0, W - 180.0)
+	var raw = fmod(_t * 28.0 + W * 0.12, travel * 2.0)
+	var going_right = raw <= travel
+	var x = 90.0 + (raw if going_right else (travel * 2.0 - raw))
+	var y = H * 0.84 + sin(_t * 2.2) * 5.0
+	var tex = ArtLib.tex("world/ship_right" if going_right else "world/ship_left")
+	if tex:
+		var sw := 96.0
+		var sh = sw * tex.get_size().y / maxf(1.0, tex.get_size().x)
+		draw_texture_rect(tex, Rect2(Vector2(x - sw * 0.5, y - sh * 0.72), Vector2(sw, sh)), false)
+		return
 	var p = Vector2(x, y)
 	draw_colored_polygon(PackedVector2Array([p + Vector2(-34, 0), p + Vector2(34, 0), p + Vector2(22, 16), p + Vector2(-22, 16)]), Color("e8590c"))
 	draw_line(p + Vector2(0, 0), p + Vector2(0, -40), Color("8b5a2b"), 3.5, true)

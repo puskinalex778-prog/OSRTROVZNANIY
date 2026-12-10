@@ -119,11 +119,11 @@ func _show() -> void:
 		"avatar":
 			_heading("Выбери своего героя", "Его можно поменять потом")
 			var grid = GridContainer.new()
-			grid.columns = 3
-			grid.add_theme_constant_override("h_separation", 16)
-			grid.add_theme_constant_override("v_separation", 16)
+			grid.columns = 2
+			grid.add_theme_constant_override("h_separation", 24)
+			grid.add_theme_constant_override("v_separation", 18)
 			grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			var order = ["kid_a", "kid_b", "kid_c", "kid_d", "kid_e", "kid_f"]
+			var order = ["kid_a", "kid_c", "kid_d", "kid_f"]
 			for av in order:
 				var cell = UIKit.panel(Color("dbe4ff") if av == data["avatar"] else Color("f8f9fa"), 22, 8)
 				var ch = CharacterView.new(av, Vector2(150, 180))
